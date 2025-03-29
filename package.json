@@ -2,6 +2,11 @@
   "name": "tancing",
   "version": "0.1.0",
   "private": true,
+  "author": {
+    "email": "nesceal@delizo.us",
+    "name": "Nesceal Delizo"
+  },
+  "license": "MIT",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
