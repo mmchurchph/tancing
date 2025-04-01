@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
-
 import { ClerkProvider } from '@clerk/nextjs';
+
+import { Footer } from '@/components/Footer';
 
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
@@ -26,6 +27,7 @@ export default function RootLayout({
       <html lang="en">
         <body className={`${poppins.className} ${styles.app}`}>
           <main>{children}</main>
+          <Footer />
         </body>
       </html>
     </ClerkProvider>
