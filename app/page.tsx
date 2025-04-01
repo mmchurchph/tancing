@@ -1,8 +1,21 @@
-import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+'use client';
+
+import {
+  SignInButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+  useUser,
+} from '@clerk/nextjs';
 
 import styles from '@/styles/page.module.scss';
 
 const Home = () => {
+  const { isLoaded, user } = useUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+
+  if (!isLoaded) return <div>Loading...</div>;
+
   return (
     <div className={styles.page}>
       <h1>TANCING</h1>
@@ -10,8 +23,10 @@ const Home = () => {
         <SignInButton />
       </SignedOut>
       <SignedIn>
-        <h2>Welcome!</h2>
-        <UserButton />
+        <div className={styles.user}>
+          {email && <p>{email}</p>}
+          <UserButton />
+        </div>
       </SignedIn>
     </div>
   );
