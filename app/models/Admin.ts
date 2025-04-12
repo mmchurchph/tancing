@@ -11,6 +11,8 @@ const AdminSchema = new Schema<AdminDocument>(
     code: { type: String, required: true },
     name: { type: String, required: true },
     lastLoginAt: { type: Date },
+    createdAt: { type: Date },
+    updatedAt: { type: Date },
   },
   { collection: MONGODB_COLLECTION_ADMINS, versionKey: false }
 );

@@ -5,4 +5,6 @@ export interface AdminDocument extends Document {
   code: string;
   name: string;
   lastLoginAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
