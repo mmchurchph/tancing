@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { connectDatabase } from '@/lib/db';
 import { adminService } from '@/services/adminService';
 
 type RequestParams = {
@@ -14,6 +15,7 @@ type RequestParams = {
  */
 export async function DELETE(_request: Request, { params }: RequestParams) {
   try {
+    await connectDatabase();
     const deleted = await adminService.deleteAdmin(params.adminId);
 
     if (!deleted) {
@@ -36,6 +38,8 @@ export async function DELETE(_request: Request, { params }: RequestParams) {
  */
 export async function PATCH(request: Request, { params }: RequestParams) {
   try {
+    await connectDatabase();
+
     const updates = await request.json();
     const updated = await adminService.updateAdmin(params.adminId, updates);
 

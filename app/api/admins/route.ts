@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { connectDatabase } from '@/lib/db';
 import { adminService } from '@/services/adminService';
 
 /**
@@ -6,7 +7,9 @@ import { adminService } from '@/services/adminService';
  */
 export async function GET() {
   try {
+    await connectDatabase();
     const admins = await adminService.getAdmins();
+
     return NextResponse.json(admins);
   } catch {
     return NextResponse.json(
@@ -22,8 +25,11 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
+    await connectDatabase();
+
     const { name } = await request.json();
     const admin = await adminService.createAdmin(name);
+
     return NextResponse.json(admin, { status: 201 });
   } catch {
     return NextResponse.json(
