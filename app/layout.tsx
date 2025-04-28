@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
-import { ClerkProvider } from '@clerk/nextjs';
+
+import {
+  ClerkProvider,
+  SignedIn,
+  SignedOut,
+  SignInButton,
+} from '@clerk/nextjs';
 
 import { Footer } from '@/components/Footer';
+import { Header } from './components/Header';
 
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
@@ -17,7 +24,7 @@ export const metadata: Metadata = {
   description: 'Admin dashboard for Constantina',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -26,7 +33,13 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <body className={`${poppins.className} ${styles.app}`}>
-          <main>{children}</main>
+          <Header />
+          <main>
+            <SignedOut>
+              <SignInButton />
+            </SignedOut>
+            <SignedIn>{children}</SignedIn>
+          </main>
           <Footer />
         </body>
       </html>
