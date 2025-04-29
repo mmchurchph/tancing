@@ -3,7 +3,7 @@
 }
 
 .create {
-  margin-top: 17px;
+  margin-top: 34px;
 
   input {
     margin-right: 7px;
@@ -15,6 +15,34 @@
 }
 
 .adminList {
-  margin-top: 17px;
+  margin-top: 34px;
   padding: 17px 0;
+}
+
+.adminItem {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  padding: 7px;
+  text-align: left;
+}
+
+.name {
+  font-size: 20px;
+  width: 250px;
+}
+
+.code {
+  font-size: 20px;
+  font-weight: 600;
+  width: 150px;
+}
+
+.actions {
+  text-align: center;
+  width: 250px;
+
+  button:first-child {
+    margin-right: 17px;
+  }
 }
