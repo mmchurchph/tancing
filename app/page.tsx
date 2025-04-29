@@ -1,33 +1,21 @@
-'use client';
-
-import {
-  SignInButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-  useUser,
-} from '@clerk/nextjs';
-
+import Link from 'next/link';
 import styles from '@/styles/page.module.scss';
 
 const Home = () => {
-  const { isLoaded, user } = useUser();
-  const email = user?.primaryEmailAddress?.emailAddress;
-
-  if (!isLoaded) return <div>Loading...</div>;
-
   return (
-    <div className={styles.page}>
-      <h1>TANCING</h1>
-      <SignedOut>
-        <SignInButton />
-      </SignedOut>
-      <SignedIn>
-        <div className={styles.user}>
-          {email && <p>{email}</p>}
-          <UserButton />
-        </div>
-      </SignedIn>
+    <div className={styles.launchpad}>
+      <h1>Select One</h1>
+      <div className={styles.links}>
+        <Link className={styles.link} href="/requests">
+          Pending Requests
+        </Link>
+        <Link className={styles.link} href="/admins">
+          Admin Management
+        </Link>
+        <Link className={styles.link} href="/priests">
+          Priest Management
+        </Link>
+      </div>
     </div>
   );
 };
