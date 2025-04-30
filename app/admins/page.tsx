@@ -9,7 +9,8 @@ import { formatDateISO, formatTimeISO } from '@/lib/utils';
 import styles from './Admins.module.scss';
 
 const Admins = () => {
-  const { isLoading, fetchGet, fetchPost } = useApi('/api/admins');
+  const { isLoading, payload, fetchDelete, fetchGet, fetchPost } =
+    useApi('/api/admins');
 
   const [admins, setAdmins] = useState(new Map<string, AdminDocument>());
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
@@ -37,6 +38,24 @@ const Admins = () => {
 
     setName('');
   }, [fetchPost, name]);
+
+  const deleteAdmin = useCallback(
+    async (id: string) => {
+      const response = await fetchDelete(id);
+
+      if (response.name) {
+        setAdmins(prev => {
+          const updated = new Map(prev);
+          updated.delete(id);
+          return updated;
+        });
+        setNotice(`Admin ${response.name} has been deleted!`);
+      } else if (response.error) {
+        setNotice(response.error);
+      }
+    },
+    [fetchDelete]
+  );
 
   useEffect(() => {
     if (isInitialized) return;
@@ -71,7 +90,12 @@ const Admins = () => {
           value={name}
           disabled={isLoading}
         />
-        <button onClick={createAdmin} disabled={isLoading || name.length === 0}>
+        <button
+          onClick={createAdmin}
+          disabled={
+            (isLoading && payload === JSON.stringify({ name })) ||
+            name.length === 0
+          }>
           Create Admin
         </button>
         <p className={styles.notice}>{notice}</p>
@@ -97,7 +121,11 @@ const Admins = () => {
               </p>
               <div className={styles.actions}>
                 <button>Refresh Code</button>
-                <button>Delete</button>
+                <button
+                  onClick={() => deleteAdmin(admin.adminId)}
+                  disabled={isLoading && payload === admin.adminId}>
+                  Delete
+                </button>
               </div>
             </div>
           )
