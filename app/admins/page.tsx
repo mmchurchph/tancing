@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 
 import { useApi } from '@/hooks';
 import { AdminDocument } from '@/interfaces/admin';
+import { formatDateISO, formatTimeISO } from '@/lib/utils';
 
 import styles from './Admins.module.scss';
 
@@ -73,7 +74,14 @@ const Admins = () => {
         <button onClick={createAdmin} disabled={isLoading || name.length === 0}>
           Create Admin
         </button>
-        {<p className={styles.notice}>{notice}</p>}
+        <p className={styles.notice}>{notice}</p>
+      </div>
+      <div className={styles.adminHeader}>
+        <p>NAME</p>
+        <p className={styles.smallHeader}>CODE</p>
+        <p className={styles.smallHeader}>LOGIN DATE</p>
+        <p className={styles.smallHeader}>LOGIN TIME</p>
+        <p>ACTIONS</p>
       </div>
       <div className={styles.adminList}>
         {Array.from(admins.values()).map(
@@ -81,6 +89,12 @@ const Admins = () => {
             <div className={styles.adminItem} key={index}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.code}</p>
+              <p className={styles.lastLogin}>
+                {formatDateISO(admin.lastLoginAt)}
+              </p>
+              <p className={styles.lastLogin}>
+                {formatTimeISO(admin.lastLoginAt)}
+              </p>
               <div className={styles.actions}>
                 <button>Refresh Code</button>
                 <button>Delete</button>
