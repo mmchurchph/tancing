@@ -2,13 +2,11 @@ import { useCallback, useState } from 'react';
 
 interface State {
   payload: string | null;
-  isFetched: boolean;
   isLoading: boolean;
 }
 
 const initialState = {
   payload: null,
-  isFetched: false,
   isLoading: false,
 };
 
@@ -20,7 +18,6 @@ export const useApi = (url: string) => {
       setData(prev => ({
         ...prev,
         payload: id,
-        isFetched: false,
         isLoading: true,
       }));
 
@@ -39,7 +36,6 @@ export const useApi = (url: string) => {
         setData(prev => ({
           ...prev,
           payload: null,
-          isFetched: true,
           isLoading: false,
         }));
 
@@ -54,7 +50,6 @@ export const useApi = (url: string) => {
   const fetchGet = useCallback(async () => {
     setData(prev => ({
       ...prev,
-      isFetched: false,
       isLoading: true,
     }));
 
@@ -67,7 +62,6 @@ export const useApi = (url: string) => {
 
       setData(prev => ({
         ...prev,
-        isFetched: true,
         isLoading: false,
       }));
 
@@ -77,6 +71,41 @@ export const useApi = (url: string) => {
     }
   }, [url]);
 
+  const fetchPatch = useCallback(
+    async (id: string, type: string, data?: Record<string, string>) => {
+      setData(prev => ({
+        ...prev,
+        payload: id,
+        isLoading: true,
+      }));
+
+      try {
+        const res = await fetch(`${url}/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ type, data }),
+        });
+
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+
+        const response = await res.json();
+
+        setData(prev => ({
+          ...prev,
+          payload: null,
+          isLoading: false,
+        }));
+
+        return response;
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [url]
+  );
+
   const fetchPost = useCallback(
     async (payload: Record<string, string>) => {
       const payloadString = JSON.stringify(payload);
@@ -84,7 +113,6 @@ export const useApi = (url: string) => {
       setData(prev => ({
         ...prev,
         payload: payloadString,
-        isFetched: false,
         isLoading: true,
       }));
 
@@ -104,7 +132,6 @@ export const useApi = (url: string) => {
         setData(prev => ({
           ...prev,
           payload: null,
-          isFetched: true,
           isLoading: false,
         }));
 
@@ -120,6 +147,7 @@ export const useApi = (url: string) => {
     ...data,
     fetchDelete,
     fetchGet,
+    fetchPatch,
     fetchPost,
   };
 };
