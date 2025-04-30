@@ -3,7 +3,7 @@
 }
 
 .create {
-  margin-top: 17px;
+  margin-top: 34px;
 
   input {
     margin-right: 7px;
@@ -12,9 +12,58 @@
 
 .notice {
   margin-top: 11px;
+  min-height: 25px;
+}
+
+.adminHeader {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+
+  p {
+    border-bottom: 1px solid var(--white);
+    padding-bottom: 11px;
+    text-align: left;
+    width: 250px;
+  }
+
+  .smallHeader {
+    width: 150px;
+  }
 }
 
 .adminList {
-  margin-top: 17px;
-  padding: 17px 0;
+  padding: 11px 0;
+}
+
+.adminItem {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  padding: 7px;
+  text-align: left;
+
+  & > p,
+  & > div {
+    width: 250px;
+  }
+
+  .code {
+    font-size: 20px;
+    font-weight: 600;
+    width: 150px;
+  }
+
+  .lastLogin {
+    width: 150px;
+  }
+}
+
+.name {
+  font-size: 20px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
 }

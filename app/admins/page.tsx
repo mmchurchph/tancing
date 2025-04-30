@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { useApi } from '@/hooks';
 import { AdminDocument } from '@/interfaces/admin';
+import { formatDateISO, formatTimeISO } from '@/lib/utils';
 
 import styles from './Admins.module.scss';
 
 const Admins = () => {
-  const { isLoading, fetchPost } = useApi('/api/admins');
+  const { isLoading, fetchGet, fetchPost } = useApi('/api/admins');
 
   const [admins, setAdmins] = useState(new Map<string, AdminDocument>());
+  const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [name, setName] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
 
@@ -36,6 +38,28 @@ const Admins = () => {
     setName('');
   }, [fetchPost, name]);
 
+  useEffect(() => {
+    if (isInitialized) return;
+
+    const getAdmins = async () => {
+      const response = await fetchGet();
+
+      if (response.error) return;
+
+      const updated = new Map<string, AdminDocument>();
+
+      response.forEach((admin: AdminDocument) => {
+        updated.set(admin.adminId, admin);
+      });
+
+      setAdmins(updated);
+    };
+
+    getAdmins();
+
+    setIsInitialized(true);
+  }, [fetchGet, isInitialized]);
+
   return (
     <div className={styles.admins}>
       <h1>Administrators</h1>
@@ -50,10 +74,34 @@ const Admins = () => {
         <button onClick={createAdmin} disabled={isLoading || name.length === 0}>
           Create Admin
         </button>
-        {<p className={styles.notice}>{notice}</p>}
+        <p className={styles.notice}>{notice}</p>
+      </div>
+      <div className={styles.adminHeader}>
+        <p>NAME</p>
+        <p className={styles.smallHeader}>CODE</p>
+        <p className={styles.smallHeader}>LOGIN DATE</p>
+        <p className={styles.smallHeader}>LOGIN TIME</p>
+        <p>ACTIONS</p>
       </div>
       <div className={styles.adminList}>
-        <p>Total Admins: {admins.size}</p>
+        {Array.from(admins.values()).map(
+          (admin: AdminDocument, index: number) => (
+            <div className={styles.adminItem} key={index}>
+              <p className={styles.name}>{admin.name}</p>
+              <p className={styles.code}>{admin.code}</p>
+              <p className={styles.lastLogin}>
+                {formatDateISO(admin.lastLoginAt)}
+              </p>
+              <p className={styles.lastLogin}>
+                {formatTimeISO(admin.lastLoginAt)}
+              </p>
+              <div className={styles.actions}>
+                <button>Refresh Code</button>
+                <button>Delete</button>
+              </div>
+            </div>
+          )
+        )}
       </div>
     </div>
   );
