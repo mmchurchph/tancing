@@ -4,7 +4,7 @@ import { adminService } from '@/services/adminService';
 
 type RequestParams = {
   params: {
-    adminId: string;
+    id: string;
   };
 };
 
@@ -14,12 +14,14 @@ type RequestParams = {
  * @param obj.params The request params for deleting an Admin document
  */
 export async function DELETE(_request: Request, { params }: RequestParams) {
+  const { id } = await params;
+
   try {
     await connectDatabase();
-    const deleted = await adminService.deleteAdmin(params.adminId);
+    const deleted = await adminService.deleteAdmin(id);
 
     if (!deleted) {
-      return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Admin not found.' }, { status: 404 });
     }
 
     return NextResponse.json(deleted);
@@ -41,7 +43,7 @@ export async function PATCH(request: Request, { params }: RequestParams) {
     await connectDatabase();
 
     const updates = await request.json();
-    const updated = await adminService.updateAdmin(params.adminId, updates);
+    const updated = await adminService.updateAdmin(params.id, updates);
 
     if (!updated) {
       return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
