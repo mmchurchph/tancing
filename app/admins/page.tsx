@@ -9,7 +9,7 @@ import { formatDateISO, formatTimeISO } from '@/lib/utils';
 import styles from './Admins.module.scss';
 
 const Admins = () => {
-  const { isLoading, payload, fetchDelete, fetchGet, fetchPost } =
+  const { isLoading, payload, fetchDelete, fetchGet, fetchPatch, fetchPost } =
     useApi('/api/admins');
 
   const [admins, setAdmins] = useState(new Map<string, AdminDocument>());
@@ -57,6 +57,24 @@ const Admins = () => {
     [fetchDelete]
   );
 
+  const refreshCode = useCallback(
+    async (id: string) => {
+      const response = await fetchPatch(id, 'code');
+
+      if (response.name) {
+        setAdmins(prev => {
+          const updated = new Map(prev);
+          updated.set(id, response);
+          return updated;
+        });
+        setNotice(`Admin ${response.name} has been assigned a new code!`);
+      } else if (response.error) {
+        setNotice(response.error);
+      }
+    },
+    [fetchPatch]
+  );
+
   useEffect(() => {
     if (isInitialized) return;
 
@@ -74,9 +92,8 @@ const Admins = () => {
       setAdmins(updated);
     };
 
-    getAdmins();
-
     setIsInitialized(true);
+    getAdmins();
   }, [fetchGet, isInitialized]);
 
   return (
@@ -120,7 +137,11 @@ const Admins = () => {
                 {formatTimeISO(admin.lastLoginAt)}
               </p>
               <div className={styles.actions}>
-                <button>Refresh Code</button>
+                <button
+                  onClick={() => refreshCode(admin.adminId)}
+                  disabled={isLoading && payload === admin.adminId}>
+                  Refresh Code
+                </button>
                 <button
                   onClick={() => deleteAdmin(admin.adminId)}
                   disabled={isLoading && payload === admin.adminId}>

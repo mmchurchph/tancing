@@ -46,15 +46,6 @@ export const adminService = {
   },
 
   /**
-   * getAdminByCode
-   * @param code The generated code for the Admin document
-   * @returns The matched Admin document
-   */
-  getAdminByCode: async (code: string): Promise<AdminDocument | null> => {
-    return await AdminModel.findOne({ code });
-  },
-
-  /**
    * updateAdmin
    * This updates an Admin document
    * @param adminId The UUID for the Admin document
