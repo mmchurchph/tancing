@@ -58,7 +58,7 @@ export const officiantService = {
   /**
    * updateOfficiant
    * This updates an Officiant document
-   * @param officiantId The UUID for the Admin document
+   * @param officiantId The UUID for the Officiant document
    * @param data Document object with updated properties
    * @returns The updated Officiant document
    */
