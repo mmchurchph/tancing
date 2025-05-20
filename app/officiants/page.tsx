@@ -121,7 +121,7 @@ const Officiants = () => {
       <h1>Officiants</h1>
       <div className={styles.create}>
         <select onChange={updateTitle}>
-          <option>None</option>
+          <option>No Title</option>
           <option value="Reverend">Reverend</option>
         </select>
         <input
@@ -159,22 +159,35 @@ const Officiants = () => {
       <div className={styles.tableHeader}>
         <p className={styles.smallHeader}>TITLE</p>
         <p>NAME</p>
-        <p className={styles.smallHeader}>CREATED ON</p>
+        <p className={styles.smallHeader}>DATE ADDED</p>
+        <p className={styles.smallHeader}>LAST EDITED</p>
+        <p className={styles.smallHeader}>STATUS</p>
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
         {Array.from(officiants.values()).map(
           (officiant: OfficiantDocument, index: number) => (
             <div className={styles.item} key={index}>
-              <p className={styles.title}>{officiant.title}</p>
+              <p className={styles.shortValue}>{officiant.title}</p>
               <p
                 className={
                   styles.name
                 }>{`${officiant.firstName} ${officiant.middleName} ${officiant.lastName}`}</p>
-              <p className={styles.lastUpdated}>
+              <p className={styles.shortValue}>
+                {formatDateISO(officiant.createdAt)}
+              </p>
+              <p className={styles.shortValue}>
                 {formatDateISO(officiant.updatedAt)}
               </p>
+              <p className={styles.shortValue}>
+                {officiant.isActive ? 'ACTIVE' : 'INACTIVE'}
+              </p>
               <div className={styles.actions}>
+                <button
+                  onClick={() => deleteOfficiant(officiant.officiantId)}
+                  disabled={isLoading && payload === officiant.officiantId}>
+                  {officiant.isActive ? 'Disable' : 'Enable'}
+                </button>
                 <button
                   onClick={() => deleteOfficiant(officiant.officiantId)}
                   disabled={isLoading && payload === officiant.officiantId}>
