@@ -23,10 +23,11 @@ export const officiantService = {
 
     const data: Partial<OfficiantDocument> = {
       officiantId: uuidv4(),
-      title,
+      ...(title && { title }),
       firstName,
       middleName,
       lastName,
+      isActive: true,
       createdAt: now,
       updatedAt: now,
     };
