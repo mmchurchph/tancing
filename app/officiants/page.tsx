@@ -81,13 +81,17 @@ const Officiants = () => {
     async (id: string) => {
       const response = await fetchDelete(id);
 
-      if (response.name) {
+      if (response.firstName && response.lastName) {
         setOfficiants(prev => {
           const updated = new Map(prev);
           updated.delete(id);
           return updated;
         });
-        setNotice(`Officiant ${response.name} has been deleted!`);
+        setNotice(
+          `${response.title ?? 'Officiant'} ${response.firstName} ${
+            response.lastName
+          } has been deleted!`
+        );
       } else if (response.error) {
         setNotice(response.error);
       }
@@ -121,7 +125,7 @@ const Officiants = () => {
       <h1>Officiants</h1>
       <div className={styles.create}>
         <select onChange={updateTitle}>
-          <option>No Title</option>
+          <option value={undefined}>No Title</option>
           <option value="Reverend">Reverend</option>
         </select>
         <input
