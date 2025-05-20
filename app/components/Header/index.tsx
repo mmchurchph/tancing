@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import styles from './Header.module.scss';
 
@@ -12,7 +13,9 @@ export const Header = () => {
 
   return (
     <header className={styles.header}>
-      <h1>TANCING</h1>
+      <h1>
+        <Link href="/">TANCING</Link>
+      </h1>
       {!user && (
         <div className={styles.user}>
           <SignInButton />
