@@ -117,17 +117,17 @@ const Admins = () => {
         </button>
         <p className={styles.notice}>{notice}</p>
       </div>
-      <div className={styles.adminHeader}>
+      <div className={styles.tableHeader}>
         <p>NAME</p>
         <p className={styles.smallHeader}>CODE</p>
         <p className={styles.smallHeader}>LOGIN DATE</p>
         <p className={styles.smallHeader}>LOGIN TIME</p>
         <p>ACTIONS</p>
       </div>
-      <div className={styles.adminList}>
+      <div className={styles.list}>
         {Array.from(admins.values()).map(
           (admin: AdminDocument, index: number) => (
-            <div className={styles.adminItem} key={index}>
+            <div className={styles.item} key={index}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.code}</p>
               <p className={styles.lastLogin}>

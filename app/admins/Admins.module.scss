@@ -15,7 +15,7 @@
   min-height: 25px;
 }
 
-.adminHeader {
+.tableHeader {
   display: flex;
   justify-content: center;
   margin-top: 34px;
@@ -32,11 +32,11 @@
   }
 }
 
-.adminList {
+.list {
   padding: 11px 0;
 }
 
-.adminItem {
+.item {
   align-items: center;
   display: flex;
   justify-content: center;

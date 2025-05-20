@@ -55,6 +55,13 @@ input {
   }
 }
 
+select {
+  color: inherit;
+  font-size: 16px;
+  outline: none;
+  padding: 7px 17px;
+}
+
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;

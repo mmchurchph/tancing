@@ -12,8 +12,8 @@ const Home = () => {
         <Link className={styles.link} href="/admins">
           Admin Management
         </Link>
-        <Link className={styles.link} href="/priests">
-          Priest Management
+        <Link className={styles.link} href="/officiants">
+          Officiant Management
         </Link>
       </div>
     </div>
