@@ -7,13 +7,16 @@ const Home = () => {
       <h1>Select One</h1>
       <div className={styles.links}>
         <Link className={styles.link} href="/requests">
-          Pending Requests
+          Requests
+        </Link>
+        <Link className={styles.link} href="/audits">
+          Audit Logs
         </Link>
         <Link className={styles.link} href="/admins">
-          Admin Management
+          Administrators
         </Link>
         <Link className={styles.link} href="/officiants">
-          Officiant Management
+          Officiants
         </Link>
       </div>
     </div>
