@@ -21,7 +21,7 @@ export const getCollectionENV = () => {
     !MONGODB_COLLECTION_OFFICIANTS ||
     !MONGODB_COLLECTION_REQUESTS
   ) {
-    console.error('TANCING: Missing Necessary Environment Variables');
+    console.error('Constantina: Missing Necessary Environment Variables');
   }
 
   return {

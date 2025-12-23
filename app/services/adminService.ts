@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { AdminDocument } from '@/interfaces/admin';
+import { AdminDocument } from '@/types/admin';
 import { generateCode } from '@/lib/utils';
 import { AdminModel } from '@/models/Admin';
 
@@ -11,13 +11,15 @@ export const adminService = {
    * @param name The name for the new Admin
    * @returns The created Admin document
    */
-  createAdmin: async (name: string): Promise<AdminDocument> => {
+  createAdmin: async (
+    payload: Partial<AdminDocument>
+  ): Promise<AdminDocument> => {
     const now = new Date();
 
     const data: Partial<AdminDocument> = {
+      ...payload,
       adminId: uuidv4(),
       code: generateCode(5),
-      name,
       lastLoginAt: now,
       createdAt: now,
       updatedAt: now,

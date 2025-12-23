@@ -1,7 +1,7 @@
 import mongoose, { model, Schema } from 'mongoose';
 
-import { OfficiantDocument } from '@/interfaces/officiant';
-import { getCollectionENV } from '@/lib/db';
+import { OfficiantDocument } from '@/types/officiant';
+import { getCollectionENV } from '@/lib/env';
 
 const { MONGODB_COLLECTION_OFFICIANTS } = getCollectionENV();
 

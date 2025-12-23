@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { connectDatabase } from '@/lib/db';
+import { connectDatabase } from '@/lib/database';
 import { adminService } from '@/services/adminService';
 
 /**

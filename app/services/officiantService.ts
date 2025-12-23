@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { OfficiantDocument } from '@/interfaces/officiant';
+import { OfficiantDocument } from '@/types/officiant';
 import { OfficiantModel } from '@/models/Officiant';
 
 export const officiantService = {

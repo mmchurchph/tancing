@@ -1,10 +1,9 @@
-/* eslint-disable no-var */
 import mongoose from 'mongoose';
 
 const mongoURI = process.env.MONGODB_URI!;
 
 if (!mongoURI) {
-  throw new Error('TANCING: MongoDB Missing Environment Variables');
+  throw new Error('Constantina: MongoDB Missing Environment Variables');
 }
 
 interface MongooseConnection {
