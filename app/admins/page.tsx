@@ -11,7 +11,7 @@ import styles from './Admins.module.scss';
 
 const Admins = () => {
   const { admins, updateStateAdmins } = useData();
-  const { isLoading, fetchGetList, fetchPost } = useFetch();
+  const { isLoading, fetchGetList, fetchPatch, fetchPost } = useFetch();
 
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,7 +61,12 @@ const Admins = () => {
   );
 
   const refreshCode = useCallback(
-    async (id: string) => {
+    async (adminId: string) => {
+      const updatedAdmin = await fetchPatch<AdminDocument>(
+        `${API_URLS.ADMINS}/${adminId}`,
+        null
+      );
+
       const response = await fetchPatch(id, 'code');
 
       if (response.name) {

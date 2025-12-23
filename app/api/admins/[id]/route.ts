@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 
-import { AdminDocument } from '@/interfaces/admin';
-import { connectDatabase } from '@/lib/db';
+import { AdminDocument } from '@/types/admin';
+import { connectDatabase } from '@/lib/database';
 import { generateCode } from '@/lib/utils';
-import { adminService } from '@/services/adminService';
+import { updateAdmin } from '@/services/admin';
 
 type PatchRequest = {
   type: string;
@@ -33,11 +33,8 @@ export async function DELETE(_request: Request, { params }: RequestParams) {
     }
 
     return NextResponse.json(deleted);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to delete admin' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 
@@ -52,31 +49,28 @@ export async function PATCH(request: Request, { params }: RequestParams) {
   try {
     await connectDatabase();
 
-    let payload: Partial<AdminDocument> = {};
     const now = new Date();
+
+    let payload: Partial<AdminDocument> = {
+      updatedAt: now,
+    };
+
     const updates: PatchRequest = await request.json();
 
     if (updates.type === 'code') {
-      payload.code = generateCode(5);
-      payload.updatedAt = now;
+      payload = { ...payload, code: generateCode(5) };
     } else {
-      payload = {
-        ...updates.data,
-        updatedAt: now,
-      };
+      payload = { ...payload, ...updates.data };
     }
 
-    const updated = await adminService.updateAdmin(id, payload);
+    const updated = await updateAdmin(id, payload);
 
     if (!updated) {
       return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
     }
 
     return NextResponse.json(updated);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to update admin' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }

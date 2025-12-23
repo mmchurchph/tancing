@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDatabase } from '@/lib/database';
-import { adminService } from '@/services/adminService';
+import { createAdmin, getAdmins } from '@/services/admin';
 
 /**
  * GET /api/admins
@@ -8,14 +8,11 @@ import { adminService } from '@/services/adminService';
 export async function GET() {
   try {
     await connectDatabase();
-    const admins = await adminService.getAdmins();
+    const admins = await getAdmins();
 
     return NextResponse.json(admins);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to fetch admins' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 
@@ -27,14 +24,11 @@ export async function POST(request: Request) {
   try {
     await connectDatabase();
 
-    const { name } = await request.json();
-    const admin = await adminService.createAdmin(name);
+    const { payload } = await request.json();
+    const admin = await createAdmin(payload);
 
     return NextResponse.json(admin, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to create admin' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
