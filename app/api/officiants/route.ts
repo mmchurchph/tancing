@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
-import { connectDatabase } from '@/lib/db';
+
+import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { officiantService } from '@/services/officiantService';
 
 /**
  * GET /api/officiants
  */
-export async function GET() {
+export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
     const officiants = await officiantService.getOfficiants();
@@ -17,13 +19,13 @@ export async function GET() {
       { status: 500 }
     );
   }
-}
+});
 
 /**
  * POST /api/officiants
  * @param request The data for the new Officiant
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -37,4 +39,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+});
