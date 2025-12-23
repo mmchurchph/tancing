@@ -17,7 +17,8 @@ const defaultName: Name = {
 
 const Officiants = () => {
   const { officiants, updateStateOfficiants } = useData();
-  const { fetchDelete, fetchGetList, fetchPost, isLoading } = useFetch();
+  const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
+    useFetch();
 
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -112,6 +113,38 @@ const Officiants = () => {
     [fetchDelete, officiants, updateStateOfficiants]
   );
 
+  const toggleOfficiant = useCallback(
+    async (officiantId: string, isActive: boolean) => {
+      const updatedOfficiant = await fetchPatch<OfficiantDocument>(
+        `${API_URLS.OFFICIANTS}/${officiantId}`,
+        { isActive: !isActive }
+      );
+
+      if (updatedOfficiant) {
+        const newOfficiants = officiants.map(officiant =>
+          officiant.officiantId === updatedOfficiant.officiantId
+            ? updatedOfficiant
+            : officiant
+        );
+
+        updateStateOfficiants(newOfficiants);
+
+        setNotice(
+          `Officiant ${updatedOfficiant.firstName}${
+            updatedOfficiant.middleName.length
+              ? ` ${updatedOfficiant.middleName}`
+              : ''
+          } ${updatedOfficiant.lastName} has been ${
+            updatedOfficiant.isActive ? 'activated' : 'deactivated'
+          }!`
+        );
+      } else {
+        setNotice('Failed to update officiant. Please try again later.');
+      }
+    },
+    [fetchPatch, officiants, updateStateOfficiants]
+  );
+
   useEffect(() => {
     if (isInitialized) return;
 
@@ -198,7 +231,9 @@ const Officiants = () => {
               </p>
               <div className={styles.actions}>
                 <button
-                  onClick={() => deleteOfficiant(officiant.officiantId)}
+                  onClick={() =>
+                    toggleOfficiant(officiant.officiantId, officiant.isActive)
+                  }
                   disabled={isLoading || isSubmitting}>
                   {officiant.isActive ? 'Disable' : 'Enable'}
                 </button>
