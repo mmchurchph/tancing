@@ -179,7 +179,7 @@ const Officiants = () => {
       </div>
       <div className={styles.list}>
         {!officiants.length && <div>Loading...</div>}
-        {officiants.length &&
+        {officiants.length > 0 &&
           officiants.map((officiant: OfficiantDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.shortValue}>{officiant.title}</p>

@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import { model, models, Schema } from 'mongoose';
 
 import { OfficiantDocument } from '@/types/officiant';
 import { getCollectionENV } from '@/lib/env';
@@ -20,5 +20,4 @@ const OfficiantSchema = new Schema<OfficiantDocument>(
 );
 
 export const OfficiantModel =
-  mongoose.models.Officiant ||
-  model<OfficiantDocument>('Officiant', OfficiantSchema);
+  models.Officiant || model<OfficiantDocument>('Officiant', OfficiantSchema);
