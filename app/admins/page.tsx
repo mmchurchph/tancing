@@ -128,7 +128,7 @@ const Admins = () => {
       </div>
       <div className={styles.list}>
         {!admins.length && <div>Loading...</div>}
-        {admins.length &&
+        {admins.length > 0 &&
           admins.map((admin: AdminDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.name}>{admin.name}</p>
