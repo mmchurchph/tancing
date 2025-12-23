@@ -5,10 +5,9 @@ import { generateCode } from '@/lib/utils';
 import { AdminModel } from '@/models/Admin';
 
 /**
- * createAdmin
- * This creates a new Admin document
- * @param name The name for the new Admin
- * @returns The created Admin document
+ * Creates a new admin document.
+ * @param payload - Partial admin data.
+ * @returns The created admin document.
  */
 export const createAdmin = async (
   payload: Partial<AdminDocument>
@@ -28,10 +27,9 @@ export const createAdmin = async (
 };
 
 /**
- * deleteAdmin
- * This deletes an Admin document
- * @param adminId The UUID for the Admin document
- * @returns The deleted Admin document
+ * Deletes an admin document.
+ * @param adminId - The UUID of the admin.
+ * @returns The deleted admin document or null.
  */
 export const deleteAdmin = async (
   adminId: string
@@ -40,20 +38,18 @@ export const deleteAdmin = async (
 };
 
 /**
- * getAdmins
- * This fetches all the Admin documents
- * @returns All the Admin documents
+ * Retrieves all admin documents.
+ * @returns Array of admin documents.
  */
 export const getAdmins = async (): Promise<AdminDocument[]> => {
   return await AdminModel.find({});
 };
 
 /**
- * updateAdmin
- * This updates an Admin document
- * @param adminId The UUID for the Admin document
- * @param payload Document object with updated properties
- * @returns The updated Admin document
+ * Updates an admin document.
+ * @param adminId - The UUID of the admin.
+ * @param payload - Partial admin data to update.
+ * @returns The updated admin document or null.
  */
 export const updateAdmin = async (
   adminId: string,

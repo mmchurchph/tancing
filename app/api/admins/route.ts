@@ -5,7 +5,8 @@ import { withApiAuth } from '@/lib/server';
 import { createAdmin, getAdmins } from '@/services/admin';
 
 /**
- * GET /api/admins
+ * Retrieves all admins.
+ * @returns NextResponse with list of admins or error.
  */
 export const GET = withApiAuth(async () => {
   try {
@@ -19,8 +20,9 @@ export const GET = withApiAuth(async () => {
 });
 
 /**
- * POST /api/admins
- * @param request The name for the new Admin
+ * Creates a new admin.
+ * @param request - Request with JSON payload containing admin data.
+ * @returns NextResponse with created admin or error.
  */
 export const POST = withApiAuth(async (request: Request) => {
   try {

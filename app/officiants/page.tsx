@@ -119,7 +119,7 @@ const Officiants = () => {
 
     const getOfficiants = async () => {
       const officiantList = await fetchGetList<OfficiantDocument>(
-        API_URLS.ADMINS
+        API_URLS.OFFICIANTS
       );
 
       updateStateOfficiants(officiantList);
@@ -178,8 +178,9 @@ const Officiants = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {Array.from(officiants.values()).map(
-          (officiant: OfficiantDocument, index: number) => (
+        {!officiants.length && <div>Loading...</div>}
+        {officiants.length &&
+          officiants.map((officiant: OfficiantDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.shortValue}>{officiant.title}</p>
               <p
@@ -208,8 +209,7 @@ const Officiants = () => {
                 </button>
               </div>
             </div>
-          )
-        )}
+          ))}
       </div>
     </div>
   );

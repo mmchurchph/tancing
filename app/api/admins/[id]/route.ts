@@ -8,9 +8,10 @@ import { deleteAdmin, updateAdmin } from '@/services/admin';
 import { AdminDocument } from '@/types/admin';
 
 /**
- * DELETE /api/admins/:id
- * @param _request
- * @param obj.params The request params with the Admin Document ID
+ * Deletes an admin by ID.
+ * @param _request - Unused request object.
+ * @param context - Context with params promise containing admin ID.
+ * @returns NextResponse with deleted admin or error.
  */
 export const DELETE = withApiAuth(
   async (_request: Request, context: { params: Promise<{ id: string }> }) => {
@@ -29,9 +30,10 @@ export const DELETE = withApiAuth(
 );
 
 /**
- * PATCH /api/admins/:id
- * @param request The request payload with type and new values
- * @param obj.params The request params with the Admin Document ID
+ * Updates an admin by ID. Generates new code if type='code', else uses JSON body.
+ * @param request - Request with URL and optional JSON body.
+ * @param context - Context with params promise containing admin ID.
+ * @returns NextResponse with updated admin or error.
  */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
