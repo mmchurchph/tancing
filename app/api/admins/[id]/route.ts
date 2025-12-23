@@ -1,76 +1,70 @@
 import { NextResponse } from 'next/server';
 
-import { AdminDocument } from '@/types/admin';
 import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { generateCode } from '@/lib/utils';
-import { updateAdmin } from '@/services/admin';
 
-type PatchRequest = {
-  type: string;
-  data?: Record<string, string>;
-};
-
-type RequestParams = {
-  params: {
-    id: string;
-  };
-};
+import { deleteAdmin, updateAdmin } from '@/services/admin';
+import { AdminDocument } from '@/types/admin';
 
 /**
  * DELETE /api/admins/:id
  * @param _request
  * @param obj.params The request params with the Admin Document ID
  */
-export async function DELETE(_request: Request, { params }: RequestParams) {
-  const { id } = await params;
+export const DELETE = withApiAuth(
+  async (_request: Request, context: { params: Promise<{ id: string }> }) => {
+    const { id } = await context.params;
 
-  try {
-    await connectDatabase();
-    const deleted = await adminService.deleteAdmin(id);
+    try {
+      await connectDatabase();
+      const deleted = await deleteAdmin(id);
 
-    if (!deleted) {
-      return NextResponse.json({ error: 'Admin not found.' }, { status: 404 });
+      if (!deleted) {
+        return NextResponse.json(
+          { error: 'Admin not found.' },
+          { status: 404 }
+        );
+      }
+
+      return NextResponse.json(deleted);
+    } catch (error) {
+      return NextResponse.json({ error }, { status: 500 });
     }
-
-    return NextResponse.json(deleted);
-  } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
   }
-}
+);
 
 /**
  * PATCH /api/admins/:id
  * @param request The request payload with type and new values
  * @param obj.params The request params with the Admin Document ID
  */
-export async function PATCH(request: Request, { params }: RequestParams) {
-  const { id } = await params;
-
-  try {
-    await connectDatabase();
+export const PATCH = withApiAuth(
+  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+    const { id } = await context.params;
+    const { searchParams } = new URL(request.url);
 
     const now = new Date();
+    const type = searchParams.get('type');
 
-    let payload: Partial<AdminDocument> = {
-      updatedAt: now,
-    };
+    try {
+      await connectDatabase();
 
-    const updates: PatchRequest = await request.json();
+      let payload: Partial<AdminDocument> = {
+        updatedAt: now,
+      };
 
-    if (updates.type === 'code') {
-      payload = { ...payload, code: generateCode(5) };
-    } else {
-      payload = { ...payload, ...updates.data };
+      if (type === 'code') {
+        payload = { ...payload, code: generateCode(5) };
+      } else {
+        const { data } = await request.json();
+        payload = { ...payload, ...data };
+      }
+
+      const updatedAdmin = await updateAdmin(id, payload);
+      return NextResponse.json(updatedAdmin);
+    } catch (error) {
+      return NextResponse.json({ error }, { status: 500 });
     }
-
-    const updated = await updateAdmin(id, payload);
-
-    if (!updated) {
-      return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(updated);
-  } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
   }
-}
+);

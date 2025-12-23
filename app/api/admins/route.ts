@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
+
 import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { createAdmin, getAdmins } from '@/services/admin';
 
 /**
  * GET /api/admins
  */
-export async function GET() {
+export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
     const admins = await getAdmins();
@@ -14,13 +16,13 @@ export async function GET() {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
 
 /**
  * POST /api/admins
  * @param request The name for the new Admin
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -31,4 +33,4 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
