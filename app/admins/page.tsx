@@ -11,10 +11,12 @@ import styles from './Admins.module.scss';
 
 const Admins = () => {
   const { admins, updateStateAdmins } = useData();
-  const { isLoading, fetchGetList, fetchPatch, fetchPost } = useFetch();
+  const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
+    useFetch();
 
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [name, setName] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
 
@@ -43,44 +45,44 @@ const Admins = () => {
   }, [fetchPost, name, admins, updateStateAdmins]);
 
   const deleteAdmin = useCallback(
-    async (id: string) => {
-      const response = await fetchDelete(id);
+    async (adminId: string) => {
+      const deletedAdmin = await fetchDelete<AdminDocument>(
+        `${API_URLS.ADMINS}/${adminId}`
+      );
 
-      if (response.name) {
-        setAdmins(prev => {
-          const updated = new Map(prev);
-          updated.delete(id);
-          return updated;
-        });
-        setNotice(`Admin ${response.name} has been deleted!`);
-      } else if (response.error) {
-        setNotice(response.error);
+      if (deletedAdmin) {
+        const newAdmins = admins.filter(
+          admin => admin.adminId !== deletedAdmin.adminId
+        );
+
+        updateStateAdmins(newAdmins);
+        setNotice(`Admin ${deletedAdmin.name} has been deleted!`);
+      } else {
+        setNotice('Failed to delete admin. Please try again later.');
       }
     },
-    [fetchDelete]
+    [admins, fetchDelete, updateStateAdmins]
   );
 
   const refreshCode = useCallback(
     async (adminId: string) => {
       const updatedAdmin = await fetchPatch<AdminDocument>(
-        `${API_URLS.ADMINS}/${adminId}`,
-        null
+        `${API_URLS.ADMINS}/${adminId}?type=code`,
+        {}
       );
 
-      const response = await fetchPatch(id, 'code');
+      if (updatedAdmin) {
+        const newAdmins = admins.map(admin =>
+          admin.adminId === updatedAdmin.adminId ? updatedAdmin : admin
+        );
 
-      if (response.name) {
-        setAdmins(prev => {
-          const updated = new Map(prev);
-          updated.set(id, response);
-          return updated;
-        });
-        setNotice(`Admin ${response.name} has been assigned a new code!`);
-      } else if (response.error) {
-        setNotice(response.error);
+        updateStateAdmins(newAdmins);
+        setNotice(`Admin ${updatedAdmin.name} has been assigned a new code!`);
+      } else {
+        setNotice('Failed to refresh code. Please try again later.');
       }
     },
-    [fetchPatch]
+    [admins, fetchPatch, updateStateAdmins]
   );
 
   useEffect(() => {

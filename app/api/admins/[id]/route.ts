@@ -18,16 +18,10 @@ export const DELETE = withApiAuth(
 
     try {
       await connectDatabase();
-      const deleted = await deleteAdmin(id);
 
-      if (!deleted) {
-        return NextResponse.json(
-          { error: 'Admin not found.' },
-          { status: 404 }
-        );
-      }
+      const deletedAdmin = await deleteAdmin(id);
 
-      return NextResponse.json(deleted);
+      return NextResponse.json(deletedAdmin);
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
