@@ -1,82 +1,66 @@
 import { NextResponse } from 'next/server';
 
-import { AdminDocument } from '@/interfaces/admin';
-import { connectDatabase } from '@/lib/db';
+import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { generateCode } from '@/lib/utils';
-import { adminService } from '@/services/adminService';
 
-type PatchRequest = {
-  type: string;
-  data?: Record<string, string>;
-};
-
-type RequestParams = {
-  params: {
-    id: string;
-  };
-};
+import { deleteAdmin, updateAdmin } from '@/services/admin';
+import { AdminDocument } from '@/types/admin';
 
 /**
- * DELETE /api/admins/:id
- * @param _request
- * @param obj.params The request params with the Admin Document ID
+ * Deletes an admin by ID.
+ * @param _request - Unused request object.
+ * @param context - Context with params promise containing admin ID.
+ * @returns NextResponse with deleted admin or error.
  */
-export async function DELETE(_request: Request, { params }: RequestParams) {
-  const { id } = await params;
+export const DELETE = withApiAuth(
+  async (_request: Request, context: { params: Promise<{ id: string }> }) => {
+    const { id } = await context.params;
 
-  try {
-    await connectDatabase();
-    const deleted = await adminService.deleteAdmin(id);
+    try {
+      await connectDatabase();
 
-    if (!deleted) {
-      return NextResponse.json({ error: 'Admin not found.' }, { status: 404 });
+      const deletedAdmin = await deleteAdmin(id);
+
+      return NextResponse.json(deletedAdmin);
+    } catch (error) {
+      return NextResponse.json({ error }, { status: 500 });
     }
-
-    return NextResponse.json(deleted);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to delete admin' },
-      { status: 500 }
-    );
   }
-}
+);
 
 /**
- * PATCH /api/admins/:id
- * @param request The request payload with type and new values
- * @param obj.params The request params with the Admin Document ID
+ * Updates an admin by ID. Generates new code if type='code', else uses JSON body.
+ * @param request - Request with URL and optional JSON body.
+ * @param context - Context with params promise containing admin ID.
+ * @returns NextResponse with updated admin or error.
  */
-export async function PATCH(request: Request, { params }: RequestParams) {
-  const { id } = await params;
+export const PATCH = withApiAuth(
+  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+    const { id } = await context.params;
+    const { searchParams } = new URL(request.url);
 
-  try {
-    await connectDatabase();
-
-    let payload: Partial<AdminDocument> = {};
     const now = new Date();
-    const updates: PatchRequest = await request.json();
+    const type = searchParams.get('type');
 
-    if (updates.type === 'code') {
-      payload.code = generateCode(5);
-      payload.updatedAt = now;
-    } else {
-      payload = {
-        ...updates.data,
+    try {
+      await connectDatabase();
+
+      let payload: Partial<AdminDocument> = {
         updatedAt: now,
       };
+
+      if (type === 'code') {
+        payload = { ...payload, code: generateCode(5) };
+      } else {
+        const { data } = await request.json();
+        payload = { ...payload, ...data };
+      }
+
+      const updatedAdmin = await updateAdmin(id, payload);
+      return NextResponse.json(updatedAdmin);
+    } catch (error) {
+      return NextResponse.json({ error }, { status: 500 });
     }
-
-    const updated = await adminService.updateAdmin(id, payload);
-
-    if (!updated) {
-      return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(updated);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to update admin' },
-      { status: 500 }
-    );
   }
-}
+);

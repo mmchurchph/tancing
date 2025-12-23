@@ -1,40 +1,38 @@
 import { NextResponse } from 'next/server';
-import { connectDatabase } from '@/lib/db';
-import { adminService } from '@/services/adminService';
+
+import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
+import { createAdmin, getAdmins } from '@/services/admin';
 
 /**
- * GET /api/admins
+ * Retrieves all admins.
+ * @returns NextResponse with list of admins or error.
  */
-export async function GET() {
+export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
-    const admins = await adminService.getAdmins();
+    const admins = await getAdmins();
 
     return NextResponse.json(admins);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to fetch admins' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
 
 /**
- * POST /api/admins
- * @param request The name for the new Admin
+ * Creates a new admin.
+ * @param request - Request with JSON payload containing admin data.
+ * @returns NextResponse with created admin or error.
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
-    const { name } = await request.json();
-    const admin = await adminService.createAdmin(name);
+    const { payload } = await request.json();
+    const admin = await createAdmin(payload);
 
     return NextResponse.json(admin, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to create admin' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
-}
+});

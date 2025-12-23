@@ -1,40 +1,38 @@
 import { NextResponse } from 'next/server';
-import { connectDatabase } from '@/lib/db';
-import { officiantService } from '@/services/officiantService';
+
+import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
+import { createOfficiant, getOfficiants } from '@/services/officiant';
 
 /**
- * GET /api/officiants
+ * Retrieves all officiants.
+ * @returns NextResponse with list of officiants or error.
  */
-export async function GET() {
+export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
-    const officiants = await officiantService.getOfficiants();
+    const officiants = await getOfficiants();
 
     return NextResponse.json(officiants);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to fetch officiants' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
 
 /**
- * POST /api/officiants
- * @param request The data for the new Officiant
+ * Creates a new officiant.
+ * @param request - Request with JSON payload containing officiant data.
+ * @returns NextResponse with created officiant or error.
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
-    const requestData = await request.json();
-    const officiant = await officiantService.createOfficiant(requestData);
+    const { payload } = await request.json();
+    const officiant = await createOfficiant(payload);
 
     return NextResponse.json(officiant, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to create officiant' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
-}
+});

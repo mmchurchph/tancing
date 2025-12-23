@@ -1,7 +1,7 @@
 import mongoose, { model, Schema } from 'mongoose';
 
-import { AdminDocument } from '@/interfaces/admin';
-import { getCollectionENV } from '@/lib/db';
+import { AdminDocument } from '@/types/admin';
+import { getCollectionENV } from '@/lib/env';
 
 const { MONGODB_COLLECTION_ADMINS } = getCollectionENV();
 

@@ -2,99 +2,104 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { useApi } from '@/hooks';
-import { AdminDocument } from '@/interfaces/admin';
+import { API_URLS } from '@/constants/api';
+import { useData, useFetch } from '@/hooks';
 import { formatDateISO, formatTimeISO } from '@/lib/utils';
+import { AdminDocument } from '@/types/admin';
 
 import styles from './Admins.module.scss';
 
 const Admins = () => {
-  const { isLoading, payload, fetchDelete, fetchGet, fetchPatch, fetchPost } =
-    useApi('/api/admins');
+  const { admins, updateStateAdmins } = useData();
+  const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
+    useFetch();
 
-  const [admins, setAdmins] = useState(new Map<string, AdminDocument>());
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [name, setName] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
 
-  const updateName = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const updateName = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setNotice('');
     setName(e.target.value);
-  };
+  }, []);
 
   const createAdmin = useCallback(async () => {
-    const response = await fetchPost({ name });
+    setIsSubmitting(true);
 
-    if (response.name) {
-      setAdmins(prev => {
-        const updated = new Map(prev);
-        updated.set(response.adminId, response);
-        return updated;
-      });
-      setNotice(`${response.name} has been added as an admin!`);
-    } else if (response.error) {
-      setNotice(response.error);
+    const newAdmin = await fetchPost<AdminDocument>(`${API_URLS.ADMINS}/`, {
+      payload: { name },
+    });
+
+    if (newAdmin) {
+      const updatedAdmins = admins ? [...admins, newAdmin] : [newAdmin];
+      updateStateAdmins(updatedAdmins);
+      setNotice(`${newAdmin.name} has been added as an admin!`);
+    } else {
+      setNotice('Failed to create admin. Please try again later.');
     }
 
     setName('');
-  }, [fetchPost, name]);
+    setIsSubmitting(false);
+  }, [fetchPost, name, admins, updateStateAdmins]);
 
   const deleteAdmin = useCallback(
-    async (id: string) => {
-      const response = await fetchDelete(id);
+    async (adminId: string) => {
+      const deletedAdmin = await fetchDelete<AdminDocument>(
+        `${API_URLS.ADMINS}/${adminId}`
+      );
 
-      if (response.name) {
-        setAdmins(prev => {
-          const updated = new Map(prev);
-          updated.delete(id);
-          return updated;
-        });
-        setNotice(`Admin ${response.name} has been deleted!`);
-      } else if (response.error) {
-        setNotice(response.error);
+      if (deletedAdmin) {
+        const newAdmins = admins.filter(
+          admin => admin.adminId !== deletedAdmin.adminId
+        );
+
+        updateStateAdmins(newAdmins);
+        setNotice(`Admin ${deletedAdmin.name} has been deleted!`);
+      } else {
+        setNotice('Failed to delete admin. Please try again later.');
       }
     },
-    [fetchDelete]
+    [admins, fetchDelete, updateStateAdmins]
   );
 
   const refreshCode = useCallback(
-    async (id: string) => {
-      const response = await fetchPatch(id, 'code');
+    async (adminId: string) => {
+      const updatedAdmin = await fetchPatch<AdminDocument>(
+        `${API_URLS.ADMINS}/${adminId}?type=code`,
+        {}
+      );
 
-      if (response.name) {
-        setAdmins(prev => {
-          const updated = new Map(prev);
-          updated.set(id, response);
-          return updated;
-        });
-        setNotice(`Admin ${response.name} has been assigned a new code!`);
-      } else if (response.error) {
-        setNotice(response.error);
+      if (updatedAdmin) {
+        const newAdmins = admins.map(admin =>
+          admin.adminId === updatedAdmin.adminId ? updatedAdmin : admin
+        );
+
+        updateStateAdmins(newAdmins);
+        setNotice(`Admin ${updatedAdmin.name} has been assigned a new code!`);
+      } else {
+        setNotice('Failed to refresh code. Please try again later.');
       }
     },
-    [fetchPatch]
+    [admins, fetchPatch, updateStateAdmins]
   );
 
   useEffect(() => {
     if (isInitialized) return;
 
+    setIsInitialized(true);
+
     const getAdmins = async () => {
-      const response = await fetchGet();
+      const adminList = await fetchGetList<AdminDocument>(API_URLS.ADMINS);
 
-      if (response.error) return;
-
-      const updated = new Map<string, AdminDocument>();
-
-      response.forEach((admin: AdminDocument) => {
-        updated.set(admin.adminId, admin);
-      });
-
-      setAdmins(updated);
+      updateStateAdmins(adminList);
     };
 
-    setIsInitialized(true);
     getAdmins();
-  }, [fetchGet, isInitialized]);
+  }, [fetchGetList, isInitialized, updateStateAdmins]);
+
+  if (!isInitialized) return <p>Loading...</p>;
 
   return (
     <div className={styles.admins}>
@@ -109,10 +114,7 @@ const Admins = () => {
         />
         <button
           onClick={createAdmin}
-          disabled={
-            (isLoading && payload === JSON.stringify({ name })) ||
-            name.length === 0
-          }>
+          disabled={isLoading || isSubmitting || name.length === 0}>
           Create Admin
         </button>
         <p className={styles.notice}>{notice}</p>
@@ -125,8 +127,9 @@ const Admins = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {Array.from(admins.values()).map(
-          (admin: AdminDocument, index: number) => (
+        {!admins.length && <div>Loading...</div>}
+        {admins.length &&
+          admins.map((admin: AdminDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.code}</p>
@@ -139,18 +142,17 @@ const Admins = () => {
               <div className={styles.actions}>
                 <button
                   onClick={() => refreshCode(admin.adminId)}
-                  disabled={isLoading && payload === admin.adminId}>
+                  disabled={isLoading || isSubmitting}>
                   Refresh Code
                 </button>
                 <button
                   onClick={() => deleteAdmin(admin.adminId)}
-                  disabled={isLoading && payload === admin.adminId}>
+                  disabled={isLoading || isSubmitting}>
                   Delete
                 </button>
               </div>
             </div>
-          )
-        )}
+          ))}
       </div>
     </div>
   );

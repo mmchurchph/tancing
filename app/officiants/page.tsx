@@ -2,10 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { useApi } from '@/hooks';
-import { OfficiantDocument } from '@/interfaces/officiant';
-import { Name, NameType } from '@/interfaces/shared';
+import { API_URLS } from '@/constants/api';
+import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
+import { Name, NameType, OfficiantDocument } from '@/types/officiant';
 
 import styles from './Officiants.module.scss';
 
@@ -16,14 +16,12 @@ const defaultName: Name = {
 };
 
 const Officiants = () => {
-  const { isLoading, payload, fetchDelete, fetchGet, fetchPost } =
-    useApi('/api/officiants');
-
-  const [officiants, setOfficiants] = useState(
-    new Map<string, OfficiantDocument>()
-  );
+  const { officiants, updateStateOfficiants } = useData();
+  const { fetchDelete, fetchGetList, fetchPost, isLoading } = useFetch();
 
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [title, setTitle] = useState<string | null>(null);
   const [name, setName] = useState<Name>(defaultName);
   const [notice, setNotice] = useState<string>('');
@@ -55,70 +53,80 @@ const Officiants = () => {
   };
 
   const createOfficiant = useCallback(async () => {
-    const response = await fetchPost({
-      ...(title && { title }),
-      ...name,
-    });
+    setIsSubmitting(true);
 
-    if (response.firstName && response.lastName) {
-      setOfficiants(prev => {
-        const updated = new Map(prev);
-        updated.set(response.officiantId, response);
-        return updated;
-      });
+    const newOfficiant = await fetchPost<OfficiantDocument>(
+      `${API_URLS.OFFICIANTS}/`,
+      {
+        payload: {
+          ...(title && { title }),
+          ...name,
+        },
+      }
+    );
+
+    if (newOfficiant) {
+      const updatedOfficiants = officiants
+        ? [...officiants, newOfficiant]
+        : [newOfficiant];
+
+      updateStateOfficiants(updatedOfficiants);
 
       setNotice(
-        `${response.firstName} ${response.lastName} has been added as an officiant!`
+        `${newOfficiant.firstName}${
+          newOfficiant.middleName ? ` ${newOfficiant.middleName}` : ''
+        } ${newOfficiant.lastName} has been added as an officiant!`
       );
-    } else if (response.error) {
-      setNotice(response.error);
+    } else {
+      setNotice('Failed to create officiant. Please try again later.');
     }
 
     setName(defaultName);
-  }, [fetchPost, name, title]);
+    setIsSubmitting(false);
+  }, [fetchPost, name, officiants, title, updateStateOfficiants]);
 
   const deleteOfficiant = useCallback(
-    async (id: string) => {
-      const response = await fetchDelete(id);
+    async (officiantId: string) => {
+      const deletedOfficiant = await fetchDelete<OfficiantDocument>(
+        `${API_URLS.OFFICIANTS}/${officiantId}`
+      );
 
-      if (response.firstName && response.lastName) {
-        setOfficiants(prev => {
-          const updated = new Map(prev);
-          updated.delete(id);
-          return updated;
-        });
-        setNotice(
-          `${response.title ?? 'Officiant'} ${response.firstName} ${
-            response.lastName
-          } has been deleted!`
+      if (deletedOfficiant) {
+        const newOfficiants = officiants.filter(
+          officiant => officiant.officiantId !== deletedOfficiant.officiantId
         );
-      } else if (response.error) {
-        setNotice(response.error);
+
+        updateStateOfficiants(newOfficiants);
+
+        setNotice(
+          `Officiant ${deletedOfficiant.firstName}${
+            deletedOfficiant.middleName.length
+              ? ` ${deletedOfficiant.middleName}`
+              : ''
+          } ${deletedOfficiant.lastName} has been deleted!`
+        );
+      } else {
+        setNotice('Failed to delete officiant. Please try again later.');
       }
     },
-    [fetchDelete]
+    [fetchDelete, officiants, updateStateOfficiants]
   );
 
   useEffect(() => {
     if (isInitialized) return;
 
+    setIsInitialized(true);
+
     const getOfficiants = async () => {
-      const response = await fetchGet();
+      const officiantList = await fetchGetList<OfficiantDocument>(
+        API_URLS.OFFICIANTS
+      );
 
-      if (response.error) return;
-
-      const updated = new Map<string, OfficiantDocument>();
-
-      response.forEach((officiant: OfficiantDocument) => {
-        updated.set(officiant.officiantId, officiant);
-      });
-
-      setOfficiants(updated);
+      updateStateOfficiants(officiantList);
     };
 
-    setIsInitialized(true);
     getOfficiants();
-  }, [fetchGet, isInitialized]);
+  }, [fetchGetList, isInitialized, updateStateOfficiants]);
 
   return (
     <div className={styles.officiants}>
@@ -152,7 +160,8 @@ const Officiants = () => {
         <button
           onClick={createOfficiant}
           disabled={
-            (isLoading && payload === JSON.stringify({ ...name, title })) ||
+            isLoading ||
+            isSubmitting ||
             name.firstName.length === 0 ||
             name.lastName.length === 0
           }>
@@ -169,8 +178,9 @@ const Officiants = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {Array.from(officiants.values()).map(
-          (officiant: OfficiantDocument, index: number) => (
+        {!officiants.length && <div>Loading...</div>}
+        {officiants.length &&
+          officiants.map((officiant: OfficiantDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.shortValue}>{officiant.title}</p>
               <p
@@ -189,18 +199,17 @@ const Officiants = () => {
               <div className={styles.actions}>
                 <button
                   onClick={() => deleteOfficiant(officiant.officiantId)}
-                  disabled={isLoading && payload === officiant.officiantId}>
+                  disabled={isLoading || isSubmitting}>
                   {officiant.isActive ? 'Disable' : 'Enable'}
                 </button>
                 <button
                   onClick={() => deleteOfficiant(officiant.officiantId)}
-                  disabled={isLoading && payload === officiant.officiantId}>
+                  disabled={isLoading || isSubmitting}>
                   Delete
                 </button>
               </div>
             </div>
-          )
-        )}
+          ))}
       </div>
     </div>
   );
