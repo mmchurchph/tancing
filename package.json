@@ -1,6 +1,6 @@
 {
   "name": "tancing",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "author": {
     "email": "nesceal@delizo.us",
@@ -17,15 +17,15 @@
     "@clerk/nextjs": "^6.12.12",
     "mongoose": "^8.13.2",
     "next": "15.2.4",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "uuid": "^11.1.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
     "eslint": "^9",
     "eslint-config-next": "15.2.4",
     "sass": "^1.86.0",
