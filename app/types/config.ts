@@ -2,7 +2,7 @@ import { Document } from 'mongoose';
 
 export interface ConfigDocument extends Document {
   key: string;
-  value: string | boolean;
+  value: string;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -12,15 +12,15 @@
 .links {
   display: flex;
   flex-direction: column;
-  gap: 34px;
+  gap: 17px;
   margin: 34px 0;
   align-items: center;
 }
 
 .link {
-  border: solid 2px var(--white);
+  border: solid 1px var(--white);
   border-radius: 10px;
   font-size: 20px;
-  padding: 20px;
-  width: 350px;
+  padding: 17px;
+  width: 300px;
 }
