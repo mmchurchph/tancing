@@ -78,6 +78,8 @@ const Officiants = () => {
 
   const deleteOfficiant = useCallback(
     async (officiantId: string) => {
+      if (!officiants) return;
+
       const deletedOfficiant = await fetchDelete<OfficiantDocument>(
         `${API_URLS.OFFICIANTS}/${officiantId}`
       );
@@ -105,6 +107,8 @@ const Officiants = () => {
 
   const toggleOfficiant = useCallback(
     async (officiantId: string, isActive: boolean) => {
+      if (!officiants) return;
+
       const updatedOfficiant = await fetchPatch<OfficiantDocument>(
         `${API_URLS.OFFICIANTS}/${officiantId}`,
         { isActive: !isActive }
@@ -201,9 +205,12 @@ const Officiants = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {(isLoading || !officiants.length) && <div>Loading...</div>}
-        {!isLoading && !officiants.length && <div>No officiants found.</div>}
-        {officiants.length > 0 &&
+        {(isLoading || !officiants) && <div>Loading...</div>}
+        {isInitialized &&
+          !isLoading &&
+          officiants &&
+          officiants.length === 0 && <div>No officiants found.</div>}
+        {officiants &&
           officiants.map((officiant: OfficiantDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.shortValue}>{officiant.title}</p>

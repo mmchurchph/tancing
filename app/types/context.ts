@@ -8,9 +8,9 @@ export type AppAction =
   | { type: 'SET_OFFICIANTS'; payload: OfficiantDocument[] };
 
 export interface AppState {
-  admins: AdminDocument[];
-  configs: ConfigDocument[];
-  officiants: OfficiantDocument[];
+  admins: AdminDocument[] | null;
+  configs: ConfigDocument[] | null;
+  officiants: OfficiantDocument[] | null;
 }
 
 export interface AppContextType {

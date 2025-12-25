@@ -46,6 +46,8 @@ const Admins = () => {
 
   const deleteAdmin = useCallback(
     async (adminId: string) => {
+      if (!admins) return;
+
       const deletedAdmin = await fetchDelete<AdminDocument>(
         `${API_URLS.ADMINS}/${adminId}`
       );
@@ -66,6 +68,8 @@ const Admins = () => {
 
   const refreshCode = useCallback(
     async (adminId: string) => {
+      if (!admins) return;
+
       const updatedAdmin = await fetchPatch<AdminDocument>(
         `${API_URLS.ADMINS}/${adminId}?type=code`,
         {}
@@ -127,9 +131,11 @@ const Admins = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {(isLoading || !admins.length) && <div>Loading...</div>}
-        {!isLoading && !admins.length && <div>No administrators found.</div>}
-        {admins.length > 0 &&
+        {(isLoading || !admins) && <div>Loading...</div>}
+        {isInitialized && !isLoading && admins && admins.length === 0 && (
+          <div>No administrators found.</div>
+        )}
+        {admins &&
           admins.map((admin: AdminDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.name}>{admin.name}</p>

@@ -34,7 +34,11 @@ const Settings = () => {
     (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
       let updatedValue = e.target.value;
 
-      if (formValues.key === 'church_minister' && e.target.value === 'null') {
+      if (
+        officiants &&
+        formValues.key === 'church_minister' &&
+        e.target.value === 'null'
+      ) {
         updatedValue = officiants[0]?.officiantId || '';
       }
 
@@ -68,6 +72,8 @@ const Settings = () => {
 
   const deleteConfig = useCallback(
     async (key: string) => {
+      if (!configs) return;
+
       const deletedConfig = await fetchDelete<ConfigDocument>(
         `${API_URLS.CONFIGS}/${key}`
       );
@@ -88,7 +94,7 @@ const Settings = () => {
 
   const updateConfig = useCallback(
     async (key: string) => {
-      if (!editedKey || !editedValue) return;
+      if (!configs || !editedKey || !editedValue) return;
 
       const updatedConfig = await fetchPatch<ConfigDocument>(
         `${API_URLS.CONFIGS}/${key}`,
@@ -169,9 +175,12 @@ const Settings = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {(isLoading || !configs.length) && <div>Loading...</div>}
-        {!isLoading && !configs.length && <div>No configurations found.</div>}
-        {configs.length > 0 &&
+        {(isLoading || !configs || !officiants) && <div>Loading...</div>}
+        {isInitialized && !isLoading && configs && !configs.length && (
+          <div>No configurations found.</div>
+        )}
+        {configs &&
+          officiants &&
           configs.map((config: ConfigDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.key}>{config.key}</p>
