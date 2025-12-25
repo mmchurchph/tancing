@@ -169,10 +169,8 @@ const Settings = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {!isInitialized && !configs.length && <div>Loading...</div>}
-        {isInitialized && !configs.length && (
-          <div>No configurations found.</div>
-        )}
+        {(isLoading || !configs.length) && <div>Loading...</div>}
+        {!isLoading && !configs.length && <div>No configurations found.</div>}
         {configs.length > 0 &&
           configs.map((config: ConfigDocument, index: number) => (
             <div className={styles.item} key={index}>

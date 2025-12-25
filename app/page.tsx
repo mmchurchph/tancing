@@ -9,14 +9,17 @@ const Home = () => {
         <Link className={styles.link} href="/requests">
           Requests
         </Link>
-        <Link className={styles.link} href="/audits">
-          Audit Logs
-        </Link>
         <Link className={styles.link} href="/admins">
           Administrators
         </Link>
         <Link className={styles.link} href="/officiants">
           Officiants
+        </Link>
+        <Link className={styles.link} href="/settings">
+          Settings
+        </Link>
+        <Link className={styles.link} href="/audits">
+          Audit Logs
         </Link>
       </div>
     </div>
