@@ -5,15 +5,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
-import { Name, NameType, OfficiantDocument } from '@/types/officiant';
+import { OfficiantDocument } from '@/types/officiant';
 
 import styles from './Officiants.module.scss';
-
-const defaultName: Name = {
-  firstName: '',
-  middleName: '',
-  lastName: '',
-};
 
 const Officiants = () => {
   const { officiants, updateStateOfficiants } = useData();
@@ -23,34 +17,30 @@ const Officiants = () => {
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [formValues, setFormValues] = useState<Partial<OfficiantDocument>>({
+    firstName: '',
+    middleName: '',
+    lastName: '',
+  });
+
   const [title, setTitle] = useState<string | null>(null);
-  const [name, setName] = useState<Name>(defaultName);
   const [notice, setNotice] = useState<string>('');
+
+  const updateFormValues = useCallback(
+    (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
+      const updatedValue = e.target.value;
+
+      setFormValues(prev => ({
+        ...prev,
+        [type]: updatedValue !== '' ? updatedValue : undefined,
+      }));
+    },
+    []
+  );
 
   const updateTitle = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setNotice('');
     setTitle(e.target.value || null);
-  };
-
-  const updateName = (
-    type: NameType,
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setNotice('');
-
-    switch (type) {
-      case 'first':
-        setName(prev => ({ ...prev, firstName: e.target.value }));
-        break;
-      case 'middle':
-        setName(prev => ({ ...prev, middleName: e.target.value }));
-        break;
-      case 'last':
-        setName(prev => ({ ...prev, lastName: e.target.value }));
-        break;
-      default:
-        setName(defaultName);
-    }
   };
 
   const createOfficiant = useCallback(async () => {
@@ -61,7 +51,7 @@ const Officiants = () => {
       {
         payload: {
           ...(title && { title }),
-          ...name,
+          ...formValues,
         },
       }
     );
@@ -82,9 +72,9 @@ const Officiants = () => {
       setNotice('Failed to create officiant. Please try again later.');
     }
 
-    setName(defaultName);
+    setFormValues({ firstName: '', middleName: '', lastName: '' });
     setIsSubmitting(false);
-  }, [fetchPost, name, officiants, title, updateStateOfficiants]);
+  }, [fetchPost, formValues, officiants, title, updateStateOfficiants]);
 
   const deleteOfficiant = useCallback(
     async (officiantId: string) => {
@@ -171,23 +161,23 @@ const Officiants = () => {
         </select>
         <input
           type="text"
-          onChange={e => updateName('first', e)}
+          onChange={e => updateFormValues('firstName', e)}
           placeholder="First Name"
-          value={name.firstName}
+          value={formValues.firstName}
           disabled={isLoading}
         />
         <input
           type="text"
-          onChange={e => updateName('middle', e)}
+          onChange={e => updateFormValues('middleName', e)}
           placeholder="Middle Name (Optional)"
-          value={name.middleName}
+          value={formValues.middleName}
           disabled={isLoading}
         />
         <input
           type="text"
-          onChange={e => updateName('last', e)}
+          onChange={e => updateFormValues('lastName', e)}
           placeholder="Last Name"
-          value={name.lastName}
+          value={formValues.lastName}
           disabled={isLoading}
         />
         <button
@@ -195,8 +185,8 @@ const Officiants = () => {
           disabled={
             isLoading ||
             isSubmitting ||
-            name.firstName.length === 0 ||
-            name.lastName.length === 0
+            formValues?.firstName?.length === 0 ||
+            formValues?.lastName?.length === 0
           }>
           Create Officiant
         </button>
