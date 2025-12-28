@@ -11,9 +11,9 @@ import { getAudits } from '@/services/audit';
 export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
-    const configs = await getAudits();
+    const audits = await getAudits();
 
-    return NextResponse.json(configs);
+    return NextResponse.json(audits);
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }

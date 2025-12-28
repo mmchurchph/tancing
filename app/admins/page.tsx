@@ -90,7 +90,7 @@ const Admins = () => {
   );
 
   useEffect(() => {
-    if (isInitialized) return;
+    if (isInitialized || !!admins) return;
 
     setIsInitialized(true);
 
@@ -101,9 +101,7 @@ const Admins = () => {
     };
 
     getAdmins();
-  }, [fetchGetList, isInitialized, updateStateAdmins]);
-
-  if (!isInitialized) return <p>Loading...</p>;
+  }, [admins, fetchGetList, isInitialized, updateStateAdmins]);
 
   return (
     <div className={styles.admins}>

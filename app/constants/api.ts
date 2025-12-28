@@ -1,6 +1,6 @@
 export const API_URLS = {
   ADMINS: '/api/admins',
-  AUDIT: '/api/audits',
+  AUDITS: '/api/audits',
   CONFIGS: '/api/configs',
   MEMBERS: '/api/members',
   OFFICIANTS: '/api/officiants',
