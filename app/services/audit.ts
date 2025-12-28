@@ -6,5 +6,5 @@ import { AuditDocument } from '@/types/audit';
  * @returns An array of audit documents.
  */
 export const getAudits = async (): Promise<AuditDocument[]> => {
-  return await AuditModel.find({});
+  return await AuditModel.find({}).limit(100).sort({ createdAt: -1 });
 };

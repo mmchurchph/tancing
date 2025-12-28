@@ -1,0 +1,49 @@
+.audits {
+  text-align: center;
+}
+
+.tableHeader {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+
+  p {
+    border-bottom: 1px solid var(--white);
+    padding-bottom: 11px;
+    text-align: left;
+    width: 250px;
+  }
+
+  .longHeader {
+    width: 400px;
+  }
+
+  .shortHeader {
+    width: 150px;
+  }
+}
+
+.list {
+  padding: 11px 0;
+}
+
+.item {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  padding: 7px;
+  text-align: left;
+
+  & > p,
+  & > div {
+    width: 250px;
+  }
+
+  .longValue {
+    width: 400px;
+  }
+
+  .shortValue {
+    width: 150px;
+  }
+}

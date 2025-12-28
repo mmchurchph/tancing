@@ -3,6 +3,7 @@ import { useCallback, useContext } from 'react';
 import { AppContext } from '@/lib/context';
 
 import { AdminDocument } from '@/types/admin';
+import { AuditDocument } from '@/types/audit';
 import { ConfigDocument } from '@/types/config';
 import { OfficiantDocument } from '@/types/officiant';
 
@@ -18,6 +19,13 @@ export const useData = () => {
   const updateStateAdmins = useCallback(
     (admins: AdminDocument[]) => {
       dispatch({ type: 'SET_ADMINS', payload: admins });
+    },
+    [dispatch]
+  );
+
+  const updateStateAudits = useCallback(
+    (audits: AuditDocument[]) => {
+      dispatch({ type: 'SET_AUDITS', payload: audits });
     },
     [dispatch]
   );
@@ -39,6 +47,7 @@ export const useData = () => {
   return {
     ...state,
     updateStateAdmins,
+    updateStateAudits,
     updateStateConfigs,
     updateStateOfficiants,
   };

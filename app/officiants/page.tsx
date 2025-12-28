@@ -140,7 +140,7 @@ const Officiants = () => {
   );
 
   useEffect(() => {
-    if (isInitialized) return;
+    if (isInitialized || !!officiants) return;
 
     setIsInitialized(true);
 
@@ -153,7 +153,7 @@ const Officiants = () => {
     };
 
     getOfficiants();
-  }, [fetchGetList, isInitialized, updateStateOfficiants]);
+  }, [fetchGetList, isInitialized, officiants, updateStateOfficiants]);
 
   return (
     <div className={styles.officiants}>

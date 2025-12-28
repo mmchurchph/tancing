@@ -119,7 +119,7 @@ const Settings = () => {
   );
 
   useEffect(() => {
-    if (isInitialized) return;
+    if (isInitialized || (!!configs && !!officiants)) return;
 
     setIsInitialized(true);
 
@@ -138,7 +138,14 @@ const Settings = () => {
 
     getConfigs();
     getOfficiants();
-  }, [fetchGetList, isInitialized, updateStateConfigs, updateStateOfficiants]);
+  }, [
+    configs,
+    fetchGetList,
+    isInitialized,
+    officiants,
+    updateStateConfigs,
+    updateStateOfficiants,
+  ]);
 
   return (
     <div className={styles.settings}>

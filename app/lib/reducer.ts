@@ -7,6 +7,11 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
         ...state,
         admins: action.payload,
       };
+    case 'SET_AUDITS':
+      return {
+        ...state,
+        audits: action.payload,
+      };
     case 'SET_CONFIGS':
       return {
         ...state,
