@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { Modal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO, formatTimeISO } from '@/lib/utils';
@@ -10,7 +11,7 @@ import { AdminDocument } from '@/types/admin';
 import styles from './Admins.module.scss';
 
 const Admins = () => {
-  const { admins, updateStateAdmins } = useData();
+  const { admins, modal, updateStateAdmins, updateStateModal } = useData();
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
@@ -49,12 +50,12 @@ const Admins = () => {
       if (!admins) return;
 
       const deletedAdmin = await fetchDelete<AdminDocument>(
-        `${API_URLS.ADMINS}/${adminId}`
+        `${API_URLS.ADMINS}/${adminId}`,
       );
 
       if (deletedAdmin) {
         const newAdmins = admins.filter(
-          admin => admin.adminId !== deletedAdmin.adminId
+          admin => admin.adminId !== deletedAdmin.adminId,
         );
 
         updateStateAdmins(newAdmins);
@@ -63,7 +64,24 @@ const Admins = () => {
         setNotice('Failed to delete admin. Please try again later.');
       }
     },
-    [admins, fetchDelete, updateStateAdmins]
+    [admins, fetchDelete, updateStateAdmins],
+  );
+
+  const confirmDeleteAdmin = useCallback(
+    (admin: AdminDocument) => {
+      updateStateModal({
+        isOpen: true,
+        isError: false,
+        content: (
+          <div className={styles.deleteModal}>
+            <p>Are you sure you want to delete admin:</p>
+            <p>{admin.name}</p>
+          </div>
+        ),
+        onConfirm: () => deleteAdmin(admin.adminId),
+      });
+    },
+    [deleteAdmin, updateStateModal],
   );
 
   const refreshCode = useCallback(
@@ -72,12 +90,12 @@ const Admins = () => {
 
       const updatedAdmin = await fetchPatch<AdminDocument>(
         `${API_URLS.ADMINS}/${adminId}?type=code`,
-        {}
+        {},
       );
 
       if (updatedAdmin) {
         const newAdmins = admins.map(admin =>
-          admin.adminId === updatedAdmin.adminId ? updatedAdmin : admin
+          admin.adminId === updatedAdmin.adminId ? updatedAdmin : admin,
         );
 
         updateStateAdmins(newAdmins);
@@ -86,7 +104,7 @@ const Admins = () => {
         setNotice('Failed to refresh code. Please try again later.');
       }
     },
-    [admins, fetchPatch, updateStateAdmins]
+    [admins, fetchPatch, updateStateAdmins],
   );
 
   useEffect(() => {
@@ -116,7 +134,9 @@ const Admins = () => {
         />
         <button
           onClick={createAdmin}
-          disabled={isLoading || isSubmitting || name.length === 0}>
+          disabled={
+            isLoading || isSubmitting || name.length === 0 || modal.isOpen
+          }>
           Create Admin
         </button>
         <p className={styles.notice}>{notice}</p>
@@ -147,18 +167,19 @@ const Admins = () => {
               <div className={styles.actions}>
                 <button
                   onClick={() => refreshCode(admin.adminId)}
-                  disabled={isLoading || isSubmitting}>
+                  disabled={isLoading || isSubmitting || modal.isOpen}>
                   Refresh Code
                 </button>
                 <button
-                  onClick={() => deleteAdmin(admin.adminId)}
-                  disabled={isLoading || isSubmitting}>
+                  onClick={() => confirmDeleteAdmin(admin)}
+                  disabled={isLoading || isSubmitting || modal.isOpen}>
                   Delete
                 </button>
               </div>
             </div>
           ))}
       </div>
+      {modal.isOpen && <Modal />}
     </div>
   );
 };

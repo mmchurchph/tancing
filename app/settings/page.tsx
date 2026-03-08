@@ -2,7 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { Modal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
+
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
@@ -13,8 +15,15 @@ import { OfficiantDocument } from '@/types/officiant';
 import styles from './Settings.module.scss';
 
 const Settings = () => {
-  const { configs, officiants, updateStateConfigs, updateStateOfficiants } =
-    useData();
+  const {
+    configs,
+    modal,
+    officiants,
+    updateStateConfigs,
+    updateStateModal,
+    updateStateOfficiants,
+  } = useData();
+
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
@@ -47,7 +56,7 @@ const Settings = () => {
         [type]: updatedValue !== '' ? updatedValue : '',
       }));
     },
-    [formValues.key, officiants]
+    [formValues.key, officiants],
   );
 
   const createConfig = useCallback(async () => {
@@ -75,12 +84,12 @@ const Settings = () => {
       if (!configs) return;
 
       const deletedConfig = await fetchDelete<ConfigDocument>(
-        `${API_URLS.CONFIGS}/${key}`
+        `${API_URLS.CONFIGS}/${key}`,
       );
 
       if (deletedConfig) {
         const newConfigs = configs.filter(
-          config => config.key !== deletedConfig.key
+          config => config.key !== deletedConfig.key,
         );
 
         updateStateConfigs(newConfigs);
@@ -89,7 +98,24 @@ const Settings = () => {
         setNotice('Failed to delete config. Please try again later.');
       }
     },
-    [configs, fetchDelete, updateStateConfigs]
+    [configs, fetchDelete, updateStateConfigs],
+  );
+
+  const confirmDeleteConfig = useCallback(
+    (config: ConfigDocument) => {
+      updateStateModal({
+        isOpen: true,
+        isError: false,
+        content: (
+          <div className={styles.deleteModal}>
+            <p>Are you sure you want to delete configuration:</p>
+            <p>{config.key}</p>
+          </div>
+        ),
+        onConfirm: () => deleteConfig(config.key),
+      });
+    },
+    [deleteConfig, updateStateModal],
   );
 
   const updateConfig = useCallback(
@@ -98,12 +124,12 @@ const Settings = () => {
 
       const updatedConfig = await fetchPatch<ConfigDocument>(
         `${API_URLS.CONFIGS}/${key}`,
-        { value: editedValue }
+        { value: editedValue },
       );
 
       if (updatedConfig) {
         const newConfigs = configs.map(config =>
-          config.key === updatedConfig.key ? updatedConfig : config
+          config.key === updatedConfig.key ? updatedConfig : config,
         );
 
         updateStateConfigs(newConfigs);
@@ -115,7 +141,7 @@ const Settings = () => {
       setEditedKey(null);
       setEditedValue(null);
     },
-    [configs, editedKey, editedValue, fetchPatch, updateStateConfigs]
+    [configs, editedKey, editedValue, fetchPatch, updateStateConfigs],
   );
 
   useEffect(() => {
@@ -130,7 +156,7 @@ const Settings = () => {
 
     const getOfficiants = async () => {
       const officiantList = await fetchGetList<OfficiantDocument>(
-        API_URLS.OFFICIANTS
+        API_URLS.OFFICIANTS,
       );
 
       updateStateOfficiants(officiantList);
@@ -168,7 +194,11 @@ const Settings = () => {
         <button
           onClick={createConfig}
           disabled={
-            isLoading || isSubmitting || !formValues.key || !formValues.value
+            isLoading ||
+            isSubmitting ||
+            !formValues.key ||
+            !formValues.value ||
+            modal.isOpen
           }>
           Create Config
         </button>
@@ -238,19 +268,21 @@ const Settings = () => {
                     isLoading ||
                     isSubmitting ||
                     !editedValue ||
-                    editedKey !== config.key
+                    editedKey !== config.key ||
+                    modal.isOpen
                   }>
                   Save
                 </button>
                 <button
-                  onClick={() => deleteConfig(config.key)}
-                  disabled={isLoading || isSubmitting}>
+                  onClick={() => confirmDeleteConfig(config)}
+                  disabled={isLoading || isSubmitting || modal.isOpen}>
                   Delete
                 </button>
               </div>
             </div>
           ))}
       </div>
+      {modal.isOpen && <Modal />}
     </div>
   );
 };
