@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { Modal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
@@ -10,7 +11,8 @@ import { OfficiantDocument } from '@/types/officiant';
 import styles from './Officiants.module.scss';
 
 const Officiants = () => {
-  const { officiants, updateStateOfficiants } = useData();
+  const { modal, officiants, updateStateModal, updateStateOfficiants } =
+    useData();
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
@@ -35,7 +37,7 @@ const Officiants = () => {
         [type]: updatedValue !== '' ? updatedValue : undefined,
       }));
     },
-    []
+    [],
   );
 
   const updateTitle = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -53,7 +55,7 @@ const Officiants = () => {
           ...(title && { title }),
           ...formValues,
         },
-      }
+      },
     );
 
     if (newOfficiant) {
@@ -66,7 +68,7 @@ const Officiants = () => {
       setNotice(
         `${newOfficiant.firstName}${
           newOfficiant.middleName ? ` ${newOfficiant.middleName}` : ''
-        } ${newOfficiant.lastName} has been added as an officiant!`
+        } ${newOfficiant.lastName} has been added as an officiant!`,
       );
     } else {
       setNotice('Failed to create officiant. Please try again later.');
@@ -81,12 +83,12 @@ const Officiants = () => {
       if (!officiants) return;
 
       const deletedOfficiant = await fetchDelete<OfficiantDocument>(
-        `${API_URLS.OFFICIANTS}/${officiantId}`
+        `${API_URLS.OFFICIANTS}/${officiantId}`,
       );
 
       if (deletedOfficiant) {
         const newOfficiants = officiants.filter(
-          officiant => officiant.officiantId !== deletedOfficiant.officiantId
+          officiant => officiant.officiantId !== deletedOfficiant.officiantId,
         );
 
         updateStateOfficiants(newOfficiants);
@@ -96,13 +98,32 @@ const Officiants = () => {
             deletedOfficiant.middleName.length
               ? ` ${deletedOfficiant.middleName}`
               : ''
-          } ${deletedOfficiant.lastName} has been deleted!`
+          } ${deletedOfficiant.lastName} has been deleted!`,
         );
       } else {
         setNotice('Failed to delete officiant. Please try again later.');
       }
     },
-    [fetchDelete, officiants, updateStateOfficiants]
+    [fetchDelete, officiants, updateStateOfficiants],
+  );
+
+  const confirmDeleteOfficiant = useCallback(
+    (officiant: OfficiantDocument) => {
+      updateStateModal({
+        isOpen: true,
+        isError: false,
+        content: (
+          <div className={styles.deleteModal}>
+            <p>Are you sure you want to delete officiant:</p>
+            <p>
+              {officiant.firstName} {officiant.lastName}
+            </p>
+          </div>
+        ),
+        onConfirm: () => deleteOfficiant(officiant.officiantId),
+      });
+    },
+    [deleteOfficiant, updateStateModal],
   );
 
   const toggleOfficiant = useCallback(
@@ -111,14 +132,14 @@ const Officiants = () => {
 
       const updatedOfficiant = await fetchPatch<OfficiantDocument>(
         `${API_URLS.OFFICIANTS}/${officiantId}`,
-        { isActive: !isActive }
+        { isActive: !isActive },
       );
 
       if (updatedOfficiant) {
         const newOfficiants = officiants.map(officiant =>
           officiant.officiantId === updatedOfficiant.officiantId
             ? updatedOfficiant
-            : officiant
+            : officiant,
         );
 
         updateStateOfficiants(newOfficiants);
@@ -130,13 +151,13 @@ const Officiants = () => {
               : ''
           } ${updatedOfficiant.lastName} has been ${
             updatedOfficiant.isActive ? 'activated' : 'deactivated'
-          }!`
+          }!`,
         );
       } else {
         setNotice('Failed to update officiant. Please try again later.');
       }
     },
-    [fetchPatch, officiants, updateStateOfficiants]
+    [fetchPatch, officiants, updateStateOfficiants],
   );
 
   useEffect(() => {
@@ -146,7 +167,7 @@ const Officiants = () => {
 
     const getOfficiants = async () => {
       const officiantList = await fetchGetList<OfficiantDocument>(
-        API_URLS.OFFICIANTS
+        API_URLS.OFFICIANTS,
       );
 
       updateStateOfficiants(officiantList);
@@ -190,7 +211,8 @@ const Officiants = () => {
             isLoading ||
             isSubmitting ||
             formValues?.firstName?.length === 0 ||
-            formValues?.lastName?.length === 0
+            formValues?.lastName?.length === 0 ||
+            modal.isOpen
           }>
           Create Officiant
         </button>
@@ -232,18 +254,19 @@ const Officiants = () => {
                   onClick={() =>
                     toggleOfficiant(officiant.officiantId, officiant.isActive)
                   }
-                  disabled={isLoading || isSubmitting}>
+                  disabled={isLoading || isSubmitting || modal.isOpen}>
                   {officiant.isActive ? 'Disable' : 'Enable'}
                 </button>
                 <button
-                  onClick={() => deleteOfficiant(officiant.officiantId)}
-                  disabled={isLoading || isSubmitting}>
+                  onClick={() => confirmDeleteOfficiant(officiant)}
+                  disabled={isLoading || isSubmitting || modal.isOpen}>
                   Delete
                 </button>
               </div>
             </div>
           ))}
       </div>
+      {modal.isOpen && <Modal />}
     </div>
   );
 };

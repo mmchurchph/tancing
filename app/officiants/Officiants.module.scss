@@ -63,3 +63,11 @@
   display: flex;
   gap: 17px;
 }
+
+.deleteModal {
+  p:last-child {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 7px;
+  }
+}
