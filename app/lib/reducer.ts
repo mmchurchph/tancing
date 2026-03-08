@@ -17,6 +17,11 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
         ...state,
         configs: action.payload,
       };
+    case 'SET_MODAL':
+      return {
+        ...state,
+        modal: action.payload,
+      };
     case 'SET_OFFICIANTS':
       return {
         ...state,
