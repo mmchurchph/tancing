@@ -2,11 +2,12 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { AdminDocument } from '@mmchurchph/models';
+
 import { Modal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO, formatTimeISO } from '@/lib/utils';
-import { AdminDocument } from '@/types/admin';
 
 import styles from './Admins.module.scss';
 
@@ -55,7 +56,7 @@ const Admins = () => {
 
       if (deletedAdmin) {
         const newAdmins = admins.filter(
-          admin => admin.adminId !== deletedAdmin.adminId,
+          admin => admin.admin_id !== deletedAdmin.adminId,
         );
 
         updateStateAdmins(newAdmins);
@@ -78,7 +79,7 @@ const Admins = () => {
             <p>{admin.name}</p>
           </div>
         ),
-        onConfirm: () => deleteAdmin(admin.adminId),
+        onConfirm: () => deleteAdmin(admin.admin_id),
       });
     },
     [deleteAdmin, updateStateModal],
@@ -89,13 +90,13 @@ const Admins = () => {
       if (!admins) return;
 
       const updatedAdmin = await fetchPatch<AdminDocument>(
-        `${API_URLS.ADMINS}/${adminId}?type=code`,
+        `${API_URLS.ADMINS}/${adminId}?type=password`,
         {},
       );
 
       if (updatedAdmin) {
         const newAdmins = admins.map(admin =>
-          admin.adminId === updatedAdmin.adminId ? updatedAdmin : admin,
+          admin.admin_id === updatedAdmin.adminId ? updatedAdmin : admin,
         );
 
         updateStateAdmins(newAdmins);
@@ -157,16 +158,16 @@ const Admins = () => {
           admins.map((admin: AdminDocument, index: number) => (
             <div className={styles.item} key={index}>
               <p className={styles.name}>{admin.name}</p>
-              <p className={styles.code}>{admin.code}</p>
+              <p className={styles.code}>{admin.password}</p>
               <p className={styles.lastLogin}>
-                {formatDateISO(admin.lastLoginAt)}
+                {formatDateISO(admin.last_login)}
               </p>
               <p className={styles.lastLogin}>
-                {formatTimeISO(admin.lastLoginAt)}
+                {formatTimeISO(admin.last_login)}
               </p>
               <div className={styles.actions}>
                 <button
-                  onClick={() => refreshCode(admin.adminId)}
+                  onClick={() => refreshCode(admin.admin_id)}
                   disabled={isLoading || isSubmitting || modal.isOpen}>
                   Refresh Code
                 </button>
