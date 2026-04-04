@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 
-import { ClerkProvider, SignedIn, SignedOut } from '@clerk/nextjs';
+import { ClerkProvider } from '@clerk/nextjs';
+import { auth } from '@clerk/nextjs/server';
 
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
@@ -26,6 +27,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { userId } = await auth();
+
   return (
     <ClerkProvider>
       <AppProvider>
@@ -33,11 +36,13 @@ export default async function RootLayout({
           <body className={`${poppins.className} ${styles.app}`}>
             <Header />
             <main>
-              <SignedOut>
-                <h1 className={styles.title}>Welcome!</h1>
-                <p className={styles.description}>Please sign in.</p>
-              </SignedOut>
-              <SignedIn>{children}</SignedIn>
+              {!userId && (
+                <>
+                  <h1 className={styles.title}>Welcome!</h1>
+                  <p className={styles.description}>Please sign in.</p>
+                </>
+              )}
+              {userId && children}
             </main>
             <Footer />
           </body>
