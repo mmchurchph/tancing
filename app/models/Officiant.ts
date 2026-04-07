@@ -8,7 +8,6 @@ const { MONGODB_COLLECTION_OFFICIANTS } = getCollectionENV();
 const OfficiantSchema = new Schema<OfficiantDocument>(
   {
     officiantId: { type: String, required: true, unique: true },
-    title: { type: String, default: null },
     firstName: { type: String, required: true },
     middleName: { type: String },
     lastName: { type: String, required: true },

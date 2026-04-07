@@ -5,14 +5,12 @@ import { OfficiantModel } from '@/models/Officiant';
 
 /**
  * Creates a new officiant document.
- * @param title - Optional title.
  * @param firstName - First name.
  * @param middleName - Middle name.
  * @param lastName - Last name.
  * @returns The created officiant document.
  */
 export const createOfficiant = async ({
-  title,
   firstName,
   middleName,
   lastName,
@@ -21,7 +19,6 @@ export const createOfficiant = async ({
 
   const data: Partial<OfficiantDocument> = {
     officiantId: uuidv4(),
-    ...(title && { title }),
     firstName,
     ...(middleName && { middleName }),
     lastName,

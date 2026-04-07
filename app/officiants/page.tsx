@@ -25,7 +25,6 @@ const Officiants = () => {
     lastName: '',
   });
 
-  const [title, setTitle] = useState<string | null>(null);
   const [notice, setNotice] = useState<string>('');
 
   const updateFormValues = useCallback(
@@ -40,22 +39,12 @@ const Officiants = () => {
     [],
   );
 
-  const updateTitle = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setNotice('');
-    setTitle(e.target.value || null);
-  };
-
   const createOfficiant = useCallback(async () => {
     setIsSubmitting(true);
 
     const newOfficiant = await fetchPost<OfficiantDocument>(
       `${API_URLS.OFFICIANTS}/`,
-      {
-        payload: {
-          ...(title && { title }),
-          ...formValues,
-        },
-      },
+      { payload: { ...formValues } },
     );
 
     if (newOfficiant) {
@@ -76,7 +65,7 @@ const Officiants = () => {
 
     setFormValues({ firstName: '', middleName: '', lastName: '' });
     setIsSubmitting(false);
-  }, [fetchPost, formValues, officiants, title, updateStateOfficiants]);
+  }, [fetchPost, formValues, officiants, updateStateOfficiants]);
 
   const deleteOfficiant = useCallback(
     async (officiantId: string) => {
@@ -180,10 +169,6 @@ const Officiants = () => {
     <div className={styles.officiants}>
       <h1>Officiants</h1>
       <div className={styles.create}>
-        <select onChange={updateTitle}>
-          <option value="">No Title</option>
-          <option value="Reverend">Reverend</option>
-        </select>
         <input
           type="text"
           onChange={e => updateFormValues('firstName', e)}
@@ -219,7 +204,6 @@ const Officiants = () => {
         <p className={styles.notice}>{notice}</p>
       </div>
       <div className={styles.tableHeader}>
-        <p className={styles.smallHeader}>TITLE</p>
         <p>NAME</p>
         <p className={styles.smallHeader}>DATE ADDED</p>
         <p className={styles.smallHeader}>LAST EDITED</p>
@@ -235,7 +219,6 @@ const Officiants = () => {
         {officiants &&
           officiants.map((officiant: OfficiantDocument) => (
             <div className={styles.item} key={officiant.officiantId}>
-              <p className={styles.shortValue}>{officiant.title}</p>
               <p
                 className={
                   styles.name
@@ -252,7 +235,7 @@ const Officiants = () => {
               <div className={styles.actions}>
                 <button
                   onClick={() =>
-                    toggleOfficiant(officiant.officiantId, officiant.isActive)
+                    toggleOfficiant(officiant.officiantId, officiant.isActive ?? false)
                   }
                   disabled={isLoading || isSubmitting || modal.isOpen}>
                   {officiant.isActive ? 'Disable' : 'Enable'}
