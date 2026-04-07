@@ -4,7 +4,8 @@
  * @param date The value to be formatted
  * @returns The formatted ISO string as HH:MM:SS AM/PM
  */
-export const formatTimeISO = (date: Date) => {
+export const formatTimeISO = (date?: Date) => {
+  if (!date) return '—';
   const toFormat = new Date(date);
 
   const timeValue = toFormat.toLocaleTimeString('en-US', {

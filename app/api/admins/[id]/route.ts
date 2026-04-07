@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 
+import { AdminDocument } from '@mmchurchph/models';
+
 import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
 import { generateCode } from '@/lib/utils';
 
 import { deleteAdmin, updateAdmin } from '@/services/admin';
-import { AdminDocument } from '@/types/admin';
 
 /**
  * Deletes an admin by ID.
@@ -26,7 +27,7 @@ export const DELETE = withApiAuth(
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );
 
 /**
@@ -40,18 +41,15 @@ export const PATCH = withApiAuth(
     const { id } = await context.params;
     const { searchParams } = new URL(request.url);
 
-    const now = new Date();
     const type = searchParams.get('type');
 
     try {
       await connectDatabase();
 
-      let payload: Partial<AdminDocument> = {
-        updatedAt: now,
-      };
+      let payload: Partial<AdminDocument> = {};
 
-      if (type === 'code') {
-        payload = { ...payload, code: generateCode(5) };
+      if (type === 'password') {
+        payload = { ...payload, password: generateCode(5) };
       } else {
         const { data } = await request.json();
         payload = { ...payload, ...data };
@@ -62,5 +60,5 @@ export const PATCH = withApiAuth(
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );

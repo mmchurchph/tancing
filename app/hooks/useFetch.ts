@@ -11,7 +11,7 @@ export const useFetch = () => {
 
     try {
       const response = await fetch(url, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Constantina: DELETE Request Failed');
+      if (!response.ok) throw new Error('Tancing: DELETE Request Failed');
 
       const data = await response.json();
 
@@ -33,7 +33,7 @@ export const useFetch = () => {
 
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error('Constantina: GET Request Failed');
+      if (!response.ok) throw new Error('Tancing: GET Request Failed');
 
       const data = await response.json();
 
@@ -55,7 +55,7 @@ export const useFetch = () => {
 
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error('Constantina: GET Request Failed');
+      if (!response.ok) throw new Error('Tancing: GET Request Failed');
 
       const data = await response.json();
 
@@ -83,7 +83,7 @@ export const useFetch = () => {
           body: JSON.stringify(payload),
         });
 
-        if (!response.ok) throw new Error('Constantina: PATCH Request Failed');
+        if (!response.ok) throw new Error('Tancing: PATCH Request Failed');
 
         const data = await response.json();
 
@@ -96,7 +96,7 @@ export const useFetch = () => {
         return null;
       }
     },
-    []
+    [],
   );
 
   /**
@@ -105,7 +105,7 @@ export const useFetch = () => {
   const fetchPost = useCallback(
     async <T>(
       url: string,
-      payload: { payload: Partial<T> }
+      payload: { payload: Partial<T> },
     ): Promise<T | null> => {
       setIsLoading(true);
 
@@ -116,7 +116,7 @@ export const useFetch = () => {
           body: JSON.stringify(payload),
         });
 
-        if (!response.ok) throw new Error('Constantina: POST Request Failed');
+        if (!response.ok) throw new Error('Tancing: POST Request Failed');
 
         const data = await response.json();
 
@@ -129,7 +129,7 @@ export const useFetch = () => {
         return null;
       }
     },
-    []
+    [],
   );
 
   return {
