@@ -1,4 +1,4 @@
-import { AdminDocument } from '@/types/admin';
+import { AdminDocument } from '@mmchurchph/models';
 import { AuditDocument } from '@/types/audit';
 import { ConfigDocument } from '@/types/config';
 import { ModalState } from '@/types/modal';

@@ -23,7 +23,7 @@ export const createOfficiant = async ({
     officiantId: uuidv4(),
     ...(title && { title }),
     firstName,
-    middleName,
+    ...(middleName && { middleName }),
     lastName,
     isActive: true,
     createdAt: now,
@@ -65,6 +65,6 @@ export const updateOfficiant = async (
   return await OfficiantModel.findOneAndUpdate(
     { officiantId },
     { ...data, updatedAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };

@@ -155,8 +155,8 @@ const Admins = () => {
           <div>No administrators found.</div>
         )}
         {admins &&
-          admins.map((admin: AdminDocument, index: number) => (
-            <div className={styles.item} key={index}>
+          admins.map((admin: AdminDocument) => (
+            <div className={styles.item} key={admin.admin_id}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.password}</p>
               <p className={styles.lastLogin}>

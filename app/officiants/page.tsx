@@ -95,7 +95,7 @@ const Officiants = () => {
 
         setNotice(
           `Officiant ${deletedOfficiant.firstName}${
-            deletedOfficiant.middleName.length
+            deletedOfficiant.middleName?.length
               ? ` ${deletedOfficiant.middleName}`
               : ''
           } ${deletedOfficiant.lastName} has been deleted!`,
@@ -146,7 +146,7 @@ const Officiants = () => {
 
         setNotice(
           `Officiant ${updatedOfficiant.firstName}${
-            updatedOfficiant.middleName.length
+            updatedOfficiant.middleName?.length
               ? ` ${updatedOfficiant.middleName}`
               : ''
           } ${updatedOfficiant.lastName} has been ${
@@ -181,7 +181,7 @@ const Officiants = () => {
       <h1>Officiants</h1>
       <div className={styles.create}>
         <select onChange={updateTitle}>
-          <option value={undefined}>No Title</option>
+          <option value="">No Title</option>
           <option value="Reverend">Reverend</option>
         </select>
         <input
@@ -233,13 +233,13 @@ const Officiants = () => {
           officiants &&
           officiants.length === 0 && <div>No officiants found.</div>}
         {officiants &&
-          officiants.map((officiant: OfficiantDocument, index: number) => (
-            <div className={styles.item} key={index}>
+          officiants.map((officiant: OfficiantDocument) => (
+            <div className={styles.item} key={officiant.officiantId}>
               <p className={styles.shortValue}>{officiant.title}</p>
               <p
                 className={
                   styles.name
-                }>{`${officiant.firstName} ${officiant.middleName} ${officiant.lastName}`}</p>
+                }>{`${officiant.firstName}${officiant.middleName ? ` ${officiant.middleName}` : ''} ${officiant.lastName}`}</p>
               <p className={styles.shortValue}>
                 {formatDateISO(officiant.createdAt)}
               </p>

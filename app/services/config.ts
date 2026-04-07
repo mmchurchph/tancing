@@ -52,6 +52,6 @@ export const updateConfig = async (
   return await ConfigModel.findOneAndUpdate(
     { key },
     { ...payload, updatedAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };

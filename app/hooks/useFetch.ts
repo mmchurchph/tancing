@@ -1,5 +1,14 @@
 import { useState } from 'react';
 
+const parseErrorMessage = async (response: Response, fallback: string): Promise<string> => {
+  try {
+    const { error } = await response.json();
+    return error ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export const useFetch = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -12,8 +21,7 @@ export const useFetch = () => {
       const response = await fetch(url, { method: 'DELETE' });
 
       if (!response.ok) {
-        const { error: message } = await response.json();
-        throw new Error(message ?? 'DELETE request failed');
+        throw new Error(await parseErrorMessage(response, 'DELETE request failed'));
       }
 
       return (await response.json()) as T;
@@ -33,8 +41,7 @@ export const useFetch = () => {
       const response = await fetch(url);
 
       if (!response.ok) {
-        const { error: message } = await response.json();
-        throw new Error(message ?? 'GET request failed');
+        throw new Error(await parseErrorMessage(response, 'GET request failed'));
       }
 
       return (await response.json()) as T;
@@ -54,8 +61,7 @@ export const useFetch = () => {
       const response = await fetch(url);
 
       if (!response.ok) {
-        const { error: message } = await response.json();
-        throw new Error(message ?? 'GET request failed');
+        throw new Error(await parseErrorMessage(response, 'GET request failed'));
       }
 
       return (await response.json()) as T[];
@@ -79,8 +85,7 @@ export const useFetch = () => {
       });
 
       if (!response.ok) {
-        const { error: message } = await response.json();
-        throw new Error(message ?? 'PATCH request failed');
+        throw new Error(await parseErrorMessage(response, 'PATCH request failed'));
       }
 
       return (await response.json()) as T;
@@ -104,8 +109,7 @@ export const useFetch = () => {
       });
 
       if (!response.ok) {
-        const { error: message } = await response.json();
-        throw new Error(message ?? 'POST request failed');
+        throw new Error(await parseErrorMessage(response, 'POST request failed'));
       }
 
       return (await response.json()) as T;
