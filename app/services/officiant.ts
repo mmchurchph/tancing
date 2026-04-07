@@ -64,7 +64,7 @@ export const updateOfficiant = async (
 ): Promise<OfficiantDocument | null> => {
   return await OfficiantModel.findOneAndUpdate(
     { officiantId },
-    { ...data },
+    { ...data, updatedAt: new Date() },
     { new: true }
   );
 };

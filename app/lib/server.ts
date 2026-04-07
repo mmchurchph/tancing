@@ -15,7 +15,7 @@ export const withApiAuth = (
 
     if (!userId) {
       return NextResponse.json(
-        { data: null, error: 'Unauthorized' },
+        { error: 'Unauthorized' },
         { status: 401 }
       );
     }
