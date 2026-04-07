@@ -8,12 +8,6 @@ import { generateCode } from '@/lib/utils';
 
 import { deleteAdmin, updateAdmin } from '@/services/admin';
 
-/**
- * Deletes an admin by ID.
- * @param _request - Unused request object.
- * @param context - Context with params promise containing admin ID.
- * @returns NextResponse with deleted admin or error.
- */
 export const DELETE = withApiAuth(
   async (_request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -23,19 +17,20 @@ export const DELETE = withApiAuth(
 
       const deletedAdmin = await deleteAdmin(id);
 
+      if (!deletedAdmin) {
+        return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+      }
+
       return NextResponse.json(deletedAdmin);
     } catch (error) {
-      return NextResponse.json({ error }, { status: 500 });
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : 'Internal server error' },
+        { status: 500 },
+      );
     }
   },
 );
 
-/**
- * Updates an admin by ID. Generates new code if type='code', else uses JSON body.
- * @param request - Request with URL and optional JSON body.
- * @param context - Context with params promise containing admin ID.
- * @returns NextResponse with updated admin or error.
- */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -46,19 +41,27 @@ export const PATCH = withApiAuth(
     try {
       await connectDatabase();
 
-      let payload: Partial<AdminDocument> = {};
+      let updatePayload: Partial<AdminDocument> = {};
 
       if (type === 'password') {
-        payload = { ...payload, password: generateCode(5) };
+        updatePayload = { password: generateCode(5) };
       } else {
-        const { data } = await request.json();
-        payload = { ...payload, ...data };
+        const { payload } = await request.json();
+        updatePayload = { ...payload };
       }
 
-      const updatedAdmin = await updateAdmin(id, payload);
+      const updatedAdmin = await updateAdmin(id, updatePayload);
+
+      if (!updatedAdmin) {
+        return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+      }
+
       return NextResponse.json(updatedAdmin);
     } catch (error) {
-      return NextResponse.json({ error }, { status: 500 });
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : 'Internal server error' },
+        { status: 500 },
+      );
     }
   },
 );

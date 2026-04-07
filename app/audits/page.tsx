@@ -44,8 +44,8 @@ const Audits = () => {
           <p>No audit logs found.</p>
         )}
         {audits &&
-          audits.map((audit: AuditDocument, index: number) => (
-            <div className={styles.item} key={index}>
+          audits.map((audit: AuditDocument) => (
+            <div className={styles.item} key={String(audit._id)}>
               <p className={styles.name}>{audit.adminName}</p>
               <div className={styles.longValue}>
                 <p>{audit.action.split(':')[0]}</p>

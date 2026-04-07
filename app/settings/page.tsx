@@ -218,8 +218,8 @@ const Settings = () => {
         )}
         {configs &&
           officiants &&
-          configs.map((config: ConfigDocument, index: number) => (
-            <div className={styles.item} key={index}>
+          configs.map((config: ConfigDocument) => (
+            <div className={styles.item} key={config.key}>
               <p className={styles.key}>{config.key}</p>
               {config.key === 'church_minister' ? (
                 <div>

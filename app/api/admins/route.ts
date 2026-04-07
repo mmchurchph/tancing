@@ -4,10 +4,6 @@ import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
 import { createAdmin, getAdmins } from '@/services/admin';
 
-/**
- * Retrieves all admins.
- * @returns NextResponse with list of admins or error.
- */
 export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
@@ -15,15 +11,13 @@ export const GET = withApiAuth(async () => {
 
     return NextResponse.json(admins);
   } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Internal server error' },
+      { status: 500 },
+    );
   }
 });
 
-/**
- * Creates a new admin.
- * @param request - Request with JSON payload containing admin data.
- * @returns NextResponse with created admin or error.
- */
 export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
@@ -33,6 +27,9 @@ export const POST = withApiAuth(async (request: Request) => {
 
     return NextResponse.json(admin, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Internal server error' },
+      { status: 500 },
+    );
   }
 });

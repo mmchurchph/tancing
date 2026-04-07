@@ -1,21 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 
-export const withApiAuth = (
-  handler: (
-    req: NextRequest,
-    context: { params: Promise<{ id: string }> }
-  ) => Promise<NextResponse>
-) => {
-  return async (
-    req: NextRequest,
-    context: { params: Promise<{ id: string }> }
-  ) => {
+type RouteContext = { params: Promise<{ id: string }> };
+type RouteHandler = (req: NextRequest, context?: RouteContext) => Promise<NextResponse>;
+
+export const withApiAuth = (handler: RouteHandler): RouteHandler => {
+  return async (req, context) => {
     const { userId } = await auth();
 
     if (!userId) {
       return NextResponse.json(
-        { data: null, error: 'Unauthorized' },
+        { error: 'Unauthorized' },
         { status: 401 }
       );
     }

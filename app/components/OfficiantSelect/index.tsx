@@ -20,8 +20,8 @@ export const OfficiantSelect = ({
         setOfficiant(e.target.value);
         callback?.();
       }}>
-      {officiants.map((officiant, index) => (
-        <option key={index} value={officiant.officiantId}>
+      {officiants.map((officiant) => (
+        <option key={officiant.officiantId} value={officiant.officiantId}>
           {officiant.lastName}, {officiant.firstName} {officiant.middleName}
         </option>
       ))}

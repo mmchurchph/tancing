@@ -4,14 +4,7 @@ import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
 
 import { deleteConfig, updateConfig } from '@/services/config';
-import { ConfigDocument } from '@/types/config';
 
-/**
- * Deletes a config by key.
- * @param _request - Unused request object.
- * @param context - Context with params promise containing config key.
- * @returns NextResponse with deleted config or error.
- */
 export const DELETE = withApiAuth(
   async (_request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -21,19 +14,20 @@ export const DELETE = withApiAuth(
 
       const deletedConfig = await deleteConfig(id);
 
+      if (!deletedConfig) {
+        return NextResponse.json({ error: 'Config not found' }, { status: 404 });
+      }
+
       return NextResponse.json(deletedConfig);
     } catch (error) {
-      return NextResponse.json({ error }, { status: 500 });
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : 'Internal server error' },
+        { status: 500 },
+      );
     }
-  }
+  },
 );
 
-/**
- * Updates a config by key.
- * @param request - Request with JSON payload containing update data.
- * @param context - Context with params promise containing config key.
- * @returns NextResponse with updated config or error.
- */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -41,18 +35,19 @@ export const PATCH = withApiAuth(
     try {
       await connectDatabase();
 
-      const now = new Date();
-      const payload: Partial<ConfigDocument> = await request.json();
+      const { payload } = await request.json();
+      const updatedConfig = await updateConfig(id, payload);
 
-      const newPayload: Partial<ConfigDocument> = {
-        ...payload,
-        updatedAt: now,
-      };
+      if (!updatedConfig) {
+        return NextResponse.json({ error: 'Config not found' }, { status: 404 });
+      }
 
-      const updatedConfig = await updateConfig(id, newPayload);
       return NextResponse.json(updatedConfig);
     } catch (error) {
-      return NextResponse.json({ error }, { status: 500 });
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : 'Internal server error' },
+        { status: 500 },
+      );
     }
-  }
+  },
 );
