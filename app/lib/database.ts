@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const mongoURI = process.env.MONGODB_URI!;
 
 if (!mongoURI) {
-  throw new Error('Constantina: MongoDB Missing Environment Variables');
+  throw new Error('Tancing: MongoDB Missing Environment Variables');
 }
 
 interface MongooseConnection {

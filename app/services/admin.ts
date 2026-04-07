@@ -31,6 +31,6 @@ export const updateAdmin = async (
   return await AdminModel.findOneAndUpdate(
     { admin_id },
     { ...payload },
-    { new: true },
+    { returnDocument: 'after' },
   );
 };

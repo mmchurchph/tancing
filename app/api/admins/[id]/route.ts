@@ -27,7 +27,7 @@ export const DELETE = withApiAuth(
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );
 
 /**
@@ -60,5 +60,5 @@ export const PATCH = withApiAuth(
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );

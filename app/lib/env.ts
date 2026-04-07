@@ -1,4 +1,3 @@
-const MONGODB_COLLECTION_ADMINS = process.env.MONGODB_COLLECTION_ADMINS;
 const MONGODB_COLLECTION_BAPTISM = process.env.MONGODB_COLLECTION_BAPTISM;
 const MONGODB_COLLECTION_BLESSING = process.env.MONGODB_COLLECTION_BLESSING;
 const MONGODB_COLLECTION_CONFIGS = process.env.MONGODB_COLLECTION_CONFIGS;
@@ -12,7 +11,6 @@ const MONGODB_COLLECTION_REQUESTS = process.env.MONGODB_COLLECTION_REQUESTS;
 
 export const getCollectionENV = () => {
   if (
-    !MONGODB_COLLECTION_ADMINS ||
     !MONGODB_COLLECTION_BAPTISM ||
     !MONGODB_COLLECTION_BLESSING ||
     !MONGODB_COLLECTION_CONFIGS ||
@@ -23,11 +21,10 @@ export const getCollectionENV = () => {
     !MONGODB_COLLECTION_OFFICIANTS ||
     !MONGODB_COLLECTION_REQUESTS
   ) {
-    console.error('Constantina: Missing Necessary Environment Variables');
+    console.error('Tancing: Missing Necessary Environment Variables');
   }
 
   return {
-    MONGODB_COLLECTION_ADMINS,
     MONGODB_COLLECTION_BAPTISM,
     MONGODB_COLLECTION_BLESSING,
     MONGODB_COLLECTION_CONFIGS,

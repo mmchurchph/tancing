@@ -56,7 +56,7 @@ const Admins = () => {
 
       if (deletedAdmin) {
         const newAdmins = admins.filter(
-          admin => admin.admin_id !== deletedAdmin.adminId,
+          admin => admin.admin_id !== deletedAdmin.admin_id,
         );
 
         updateStateAdmins(newAdmins);
@@ -96,7 +96,7 @@ const Admins = () => {
 
       if (updatedAdmin) {
         const newAdmins = admins.map(admin =>
-          admin.admin_id === updatedAdmin.adminId ? updatedAdmin : admin,
+          admin.admin_id === updatedAdmin.admin_id ? updatedAdmin : admin,
         );
 
         updateStateAdmins(newAdmins);
