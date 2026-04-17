@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { AdminDocument } from '@mmchurchph/models';
 
@@ -16,13 +16,12 @@ const Admins = () => {
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [name, setName] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
 
-  const updateName = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const updateName = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     setNotice('');
     setName(e.target.value);
   }, []);
@@ -109,18 +108,11 @@ const Admins = () => {
   );
 
   useEffect(() => {
-    if (isInitialized || !!admins) return;
+    if (admins) return;
 
-    setIsInitialized(true);
-
-    const getAdmins = async () => {
-      const adminList = await fetchGetList<AdminDocument>(API_URLS.ADMINS);
-
-      updateStateAdmins(adminList);
-    };
-
-    getAdmins();
-  }, [admins, fetchGetList, isInitialized, updateStateAdmins]);
+    fetchGetList<AdminDocument>(API_URLS.ADMINS)
+      .then(updateStateAdmins);
+  }, [admins, fetchGetList, updateStateAdmins]);
 
   return (
     <div className={styles.admins}>
@@ -151,11 +143,11 @@ const Admins = () => {
       </div>
       <div className={styles.list}>
         {(isLoading || !admins) && <div>Loading...</div>}
-        {isInitialized && !isLoading && admins && admins.length === 0 && (
+        {!isLoading && admins && admins.length === 0 && (
           <div>No administrators found.</div>
         )}
         {admins &&
-          admins.map((admin: AdminDocument) => (
+          admins.map((admin) => (
             <div className={styles.item} key={admin.admin_id}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.password}</p>

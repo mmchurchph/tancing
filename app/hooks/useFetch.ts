@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 const parseErrorMessage = async (response: Response, fallback: string): Promise<string> => {
   try {
@@ -13,7 +13,7 @@ export const useFetch = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDelete = async <T>(url: string): Promise<T | null> => {
+  const fetchDelete = useCallback(async (url: string) => {
     setIsLoading(true);
     setError(null);
 
@@ -24,16 +24,16 @@ export const useFetch = () => {
         throw new Error(await parseErrorMessage(response, 'DELETE request failed'));
       }
 
-      return (await response.json()) as T;
+      return await response.json();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'DELETE request failed');
       return null;
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []) as <T>(url: string) => Promise<T | null>;
 
-  const fetchGet = async <T>(url: string): Promise<T | null> => {
+  const fetchGet = useCallback(async (url: string) => {
     setIsLoading(true);
     setError(null);
 
@@ -44,16 +44,16 @@ export const useFetch = () => {
         throw new Error(await parseErrorMessage(response, 'GET request failed'));
       }
 
-      return (await response.json()) as T;
+      return await response.json();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'GET request failed');
       return null;
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []) as <T>(url: string) => Promise<T | null>;
 
-  const fetchGetList = async <T>(url: string): Promise<T[]> => {
+  const fetchGetList = useCallback(async (url: string) => {
     setIsLoading(true);
     setError(null);
 
@@ -64,16 +64,16 @@ export const useFetch = () => {
         throw new Error(await parseErrorMessage(response, 'GET request failed'));
       }
 
-      return (await response.json()) as T[];
+      return await response.json();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'GET request failed');
       return [];
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []) as <T>(url: string) => Promise<T[]>;
 
-  const fetchPatch = async <T>(url: string, payload: Partial<T>): Promise<T | null> => {
+  const fetchPatch = useCallback(async <T>(url: string, payload: Partial<T>) => {
     setIsLoading(true);
     setError(null);
 
@@ -95,9 +95,9 @@ export const useFetch = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []) as <T>(url: string, payload: Partial<T>) => Promise<T | null>;
 
-  const fetchPost = async <T>(url: string, payload: { payload: Partial<T> }): Promise<T | null> => {
+  const fetchPost = useCallback(async <T>(url: string, payload: { payload: Partial<T> }) => {
     setIsLoading(true);
     setError(null);
 
@@ -119,7 +119,7 @@ export const useFetch = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []) as <T>(url: string, payload: { payload: Partial<T> }) => Promise<T | null>;
 
   return {
     isLoading,

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+
+import { OfficiantDocument } from '@mmchurchph/models';
 
 import { Modal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
@@ -10,7 +12,6 @@ import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
 
 import { ConfigDocument } from '@/types/config';
-import { OfficiantDocument } from '@/types/officiant';
 
 import styles from './Settings.module.scss';
 
@@ -27,7 +28,6 @@ const Settings = () => {
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formValues, setFormValues] = useState<Partial<ConfigDocument>>({
@@ -40,7 +40,7 @@ const Settings = () => {
   const [notice, setNotice] = useState<string>('');
 
   const updateFormValues = useCallback(
-    (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    (type: keyof Pick<ConfigDocument, 'key' | 'value'>, e: ChangeEvent<HTMLInputElement>) => {
       let updatedValue = e.target.value;
 
       if (
@@ -48,7 +48,7 @@ const Settings = () => {
         formValues.key === 'church_minister' &&
         e.target.value === 'null'
       ) {
-        updatedValue = officiants[0]?.officiantId || '';
+        updatedValue = officiants[0]?.officiant_id || '';
       }
 
       setFormValues(prev => ({
@@ -145,33 +145,18 @@ const Settings = () => {
   );
 
   useEffect(() => {
-    if (isInitialized || (!!configs && !!officiants)) return;
+    if (configs) return;
 
-    setIsInitialized(true);
+    fetchGetList<ConfigDocument>(API_URLS.CONFIGS)
+      .then(updateStateConfigs);
+  }, [configs, fetchGetList, updateStateConfigs]);
 
-    const getConfigs = async () => {
-      const configList = await fetchGetList<ConfigDocument>(API_URLS.CONFIGS);
-      updateStateConfigs(configList);
-    };
+  useEffect(() => {
+    if (officiants) return;
 
-    const getOfficiants = async () => {
-      const officiantList = await fetchGetList<OfficiantDocument>(
-        API_URLS.OFFICIANTS,
-      );
-
-      updateStateOfficiants(officiantList);
-    };
-
-    getConfigs();
-    getOfficiants();
-  }, [
-    configs,
-    fetchGetList,
-    isInitialized,
-    officiants,
-    updateStateConfigs,
-    updateStateOfficiants,
-  ]);
+    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS)
+      .then(updateStateOfficiants);
+  }, [officiants, fetchGetList, updateStateOfficiants]);
 
   return (
     <div className={styles.settings}>
@@ -213,12 +198,12 @@ const Settings = () => {
       </div>
       <div className={styles.list}>
         {(isLoading || !configs || !officiants) && <div>Loading...</div>}
-        {isInitialized && !isLoading && configs && !configs.length && (
+        {!isLoading && configs && !configs.length && (
           <div>No configurations found.</div>
         )}
         {configs &&
           officiants &&
-          configs.map((config: ConfigDocument) => (
+          configs.map((config) => (
             <div className={styles.item} key={config.key}>
               <p className={styles.key}>{config.key}</p>
               {config.key === 'church_minister' ? (
@@ -231,9 +216,7 @@ const Settings = () => {
                         : config.value
                     }
                     setOfficiant={setEditedValue}
-                    callback={() => {
-                      setEditedKey(config.key);
-                    }}
+                    callback={() => setEditedKey(config.key)}
                   />
                 </div>
               ) : (

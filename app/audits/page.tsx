@@ -1,33 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { useData, useFetch } from '@/hooks';
 import { AuditDocument } from '@/types/audit';
 import { API_URLS } from '@/constants/api';
+import { formatDateISO } from '@/lib/utils';
 
 import styles from './Audits.module.scss';
-import { formatDateISO } from '@/lib/utils';
 
 const Audits = () => {
   const { audits, updateStateAudits } = useData();
   const { fetchGetList, isLoading } = useFetch();
 
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
-
   useEffect(() => {
-    if (isInitialized || !!audits) return;
+    if (audits) return;
 
-    setIsInitialized(true);
-
-    const getAudits = async () => {
-      const auditList = await fetchGetList<AuditDocument>(API_URLS.AUDITS);
-
-      updateStateAudits(auditList);
-    };
-
-    getAudits();
-  }, [audits, fetchGetList, isInitialized, updateStateAudits]);
+    fetchGetList<AuditDocument>(API_URLS.AUDITS)
+      .then(updateStateAudits);
+  }, [audits, fetchGetList, updateStateAudits]);
 
   return (
     <div className={styles.audits}>
@@ -40,11 +31,11 @@ const Audits = () => {
       </div>
       <div className={styles.list}>
         {isLoading && <p>Loading...</p>}
-        {isInitialized && !isLoading && audits && audits.length === 0 && (
+        {!isLoading && audits && audits.length === 0 && (
           <p>No audit logs found.</p>
         )}
         {audits &&
-          audits.map((audit: AuditDocument) => (
+          audits.map((audit) => (
             <div className={styles.item} key={String(audit._id)}>
               <p className={styles.name}>{audit.adminName}</p>
               <div className={styles.longValue}>

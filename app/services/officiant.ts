@@ -1,67 +1,39 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { OfficiantDocument } from '@/types/officiant';
-import { OfficiantModel } from '@/models/Officiant';
+import { OfficiantDocument, OfficiantModel } from '@mmchurchph/models';
+import { Officiant } from '@mmchurchph/types';
 
-/**
- * Creates a new officiant document.
- * @param firstName - First name.
- * @param middleName - Middle name.
- * @param lastName - Last name.
- * @returns The created officiant document.
- */
 export const createOfficiant = async ({
-  firstName,
-  middleName,
-  lastName,
-}: Partial<OfficiantDocument>): Promise<OfficiantDocument> => {
-  const now = new Date();
-
-  const data: Partial<OfficiantDocument> = {
-    officiantId: uuidv4(),
-    firstName,
-    ...(middleName && { middleName }),
-    lastName,
-    isActive: true,
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  return await OfficiantModel.create(data);
+  first_name,
+  middle_name,
+  last_name,
+}: Pick<Officiant, 'first_name' | 'middle_name' | 'last_name'>): Promise<OfficiantDocument> => {
+  return await OfficiantModel.create({
+    officiant_id: uuidv4(),
+    first_name,
+    ...(middle_name && { middle_name }),
+    last_name,
+    is_active: true,
+  });
 };
 
-/**
- * Deletes an officiant document.
- * @param officiantId - The UUID of the officiant.
- * @returns The deleted officiant document or null.
- */
 export const deleteOfficiant = async (
-  officiantId: string
+  officiant_id: string
 ): Promise<OfficiantDocument | null> => {
-  return await OfficiantModel.findOneAndDelete({ officiantId });
+  return await OfficiantModel.findOneAndDelete({ officiant_id });
 };
 
-/**
- * Retrieves all officiant documents.
- * @returns Array of officiant documents.
- */
 export const getOfficiants = async (): Promise<OfficiantDocument[]> => {
   return await OfficiantModel.find({});
 };
 
-/**
- * Updates an officiant document.
- * @param officiantId - The UUID of the officiant.
- * @param data - Partial officiant data to update.
- * @returns The updated officiant document or null.
- */
 export const updateOfficiant = async (
-  officiantId: string,
-  data: Partial<OfficiantDocument>
+  officiant_id: string,
+  data: Partial<Officiant>
 ): Promise<OfficiantDocument | null> => {
   return await OfficiantModel.findOneAndUpdate(
-    { officiantId },
-    { ...data, updatedAt: new Date() },
+    { officiant_id },
+    data,
     { returnDocument: 'after' }
   );
 };

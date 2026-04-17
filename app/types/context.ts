@@ -1,8 +1,10 @@
-import { AdminDocument } from '@mmchurchph/models';
+import React from 'react';
+
+import { AdminDocument, OfficiantDocument } from '@mmchurchph/models';
+
 import { AuditDocument } from '@/types/audit';
 import { ConfigDocument } from '@/types/config';
 import { ModalState } from '@/types/modal';
-import { OfficiantDocument } from '@/types/officiant';
 
 export type AppAction =
   | { type: 'SET_ADMINS'; payload: AdminDocument[] }
