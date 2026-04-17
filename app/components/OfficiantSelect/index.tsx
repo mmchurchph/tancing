@@ -1,7 +1,7 @@
-import { OfficiantDocument } from '@/types/officiant';
+import { Officiant } from '@mmchurchph/types';
 
 interface OfficiantSelectProps {
-  officiants: OfficiantDocument[];
+  officiants: Officiant[];
   selected: string;
   setOfficiant: (value: string) => void;
   callback?: () => void;
@@ -21,8 +21,8 @@ export const OfficiantSelect = ({
         callback?.();
       }}>
       {officiants.map((officiant) => (
-        <option key={officiant.officiantId} value={officiant.officiantId}>
-          {officiant.lastName}, {officiant.firstName} {officiant.middleName}
+        <option key={officiant.officiant_id} value={officiant.officiant_id}>
+          {officiant.last_name}, {officiant.first_name}{officiant.middle_name ? ` ${officiant.middle_name}` : ''}
         </option>
       ))}
     </select>
