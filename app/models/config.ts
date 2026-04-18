@@ -1,9 +1,11 @@
 import { model, models, Schema } from 'mongoose';
 
 import { ConfigDocument } from '@/types/config';
-import { getCollectionENV } from '@/lib/env';
 
-const { MONGODB_COLLECTION_CONFIGS } = getCollectionENV();
+const MONGODB_COLLECTION_CONFIGS = process.env.MONGODB_COLLECTION_CONFIGS;
+
+if (!MONGODB_COLLECTION_CONFIGS)
+  throw new Error('Tancing: Missing MONGODB_COLLECTION_CONFIGS');
 
 const ConfigSchema = new Schema<ConfigDocument>(
   {
@@ -12,7 +14,7 @@ const ConfigSchema = new Schema<ConfigDocument>(
     createdAt: { type: Date },
     updatedAt: { type: Date },
   },
-  { collection: MONGODB_COLLECTION_CONFIGS, versionKey: false }
+  { collection: MONGODB_COLLECTION_CONFIGS, versionKey: false },
 );
 
 export const ConfigModel =

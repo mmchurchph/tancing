@@ -16,14 +16,9 @@ import { ConfigDocument } from '@/types/config';
 import styles from './Settings.module.scss';
 
 const Settings = () => {
-  const {
-    configs,
-    modal,
-    officiants,
-    updateStateConfigs,
-    updateStateModal,
-    updateStateOfficiants,
-  } = useData();
+  const [configs, setConfigs] = useState<ConfigDocument[] | null>(null);
+  const { modal, officiants, updateStateModal, updateStateOfficiants } =
+    useData();
 
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
@@ -40,7 +35,10 @@ const Settings = () => {
   const [notice, setNotice] = useState<string>('');
 
   const updateFormValues = useCallback(
-    (type: keyof Pick<ConfigDocument, 'key' | 'value'>, e: ChangeEvent<HTMLInputElement>) => {
+    (
+      type: keyof Pick<ConfigDocument, 'key' | 'value'>,
+      e: ChangeEvent<HTMLInputElement>,
+    ) => {
       let updatedValue = e.target.value;
 
       if (
@@ -67,9 +65,7 @@ const Settings = () => {
     });
 
     if (newConfig) {
-      const updatedConfigs = configs ? [...configs, newConfig] : [newConfig];
-
-      updateStateConfigs(updatedConfigs);
+      setConfigs(prev => (prev ? [...prev, newConfig] : [newConfig]));
       setNotice(`Configuration has been added: ${newConfig.key}`);
     } else {
       setNotice('Failed to create config. Please try again later.');
@@ -77,28 +73,25 @@ const Settings = () => {
 
     setFormValues({ key: '', value: '' });
     setIsSubmitting(false);
-  }, [configs, fetchPost, formValues, updateStateConfigs]);
+  }, [fetchPost, formValues]);
 
   const deleteConfig = useCallback(
     async (key: string) => {
-      if (!configs) return;
-
       const deletedConfig = await fetchDelete<ConfigDocument>(
         `${API_URLS.CONFIGS}/${key}`,
       );
 
       if (deletedConfig) {
-        const newConfigs = configs.filter(
-          config => config.key !== deletedConfig.key,
+        setConfigs(
+          prev =>
+            prev?.filter(config => config.key !== deletedConfig.key) ?? null,
         );
-
-        updateStateConfigs(newConfigs);
         setNotice(`Configuration has been deleted: ${deletedConfig.key}`);
       } else {
         setNotice('Failed to delete config. Please try again later.');
       }
     },
-    [configs, fetchDelete, updateStateConfigs],
+    [fetchDelete],
   );
 
   const confirmDeleteConfig = useCallback(
@@ -120,7 +113,7 @@ const Settings = () => {
 
   const updateConfig = useCallback(
     async (key: string) => {
-      if (!configs || !editedKey || !editedValue) return;
+      if (!editedKey || !editedValue) return;
 
       const updatedConfig = await fetchPatch<ConfigDocument>(
         `${API_URLS.CONFIGS}/${key}`,
@@ -128,11 +121,12 @@ const Settings = () => {
       );
 
       if (updatedConfig) {
-        const newConfigs = configs.map(config =>
-          config.key === updatedConfig.key ? updatedConfig : config,
+        setConfigs(
+          prev =>
+            prev?.map(config =>
+              config.key === updatedConfig.key ? updatedConfig : config,
+            ) ?? null,
         );
-
-        updateStateConfigs(newConfigs);
         setNotice(`Configuration has been updated: ${updatedConfig.key}`);
       } else {
         setNotice('Failed to update config. Please try again later.');
@@ -141,21 +135,19 @@ const Settings = () => {
       setEditedKey(null);
       setEditedValue(null);
     },
-    [configs, editedKey, editedValue, fetchPatch, updateStateConfigs],
+    [editedKey, editedValue, fetchPatch],
   );
 
   useEffect(() => {
-    if (configs) return;
-
-    fetchGetList<ConfigDocument>(API_URLS.CONFIGS)
-      .then(updateStateConfigs);
-  }, [configs, fetchGetList, updateStateConfigs]);
+    fetchGetList<ConfigDocument>(API_URLS.CONFIGS).then(setConfigs);
+  }, [fetchGetList]);
 
   useEffect(() => {
     if (officiants) return;
 
-    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS)
-      .then(updateStateOfficiants);
+    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS).then(
+      updateStateOfficiants,
+    );
   }, [officiants, fetchGetList, updateStateOfficiants]);
 
   return (
@@ -203,7 +195,7 @@ const Settings = () => {
         )}
         {configs &&
           officiants &&
-          configs.map((config) => (
+          configs.map(config => (
             <div className={styles.item} key={config.key}>
               <p className={styles.key}>{config.key}</p>
               {config.key === 'church_minister' ? (

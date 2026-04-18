@@ -1,5 +1,4 @@
-import { AuditModel } from '@/models/audit';
-import { AuditDocument } from '@/types/audit';
+import { AuditDocument, AuditModel } from '@mmchurchph/models';
 
 /**
  * Retrieves all audit documents.

@@ -1,22 +1,13 @@
 import React from 'react';
 
-import { AdminDocument, OfficiantDocument } from '@mmchurchph/models';
-
-import { AuditDocument } from '@/types/audit';
-import { ConfigDocument } from '@/types/config';
+import { OfficiantDocument } from '@mmchurchph/models';
 import { ModalState } from '@/types/modal';
 
 export type AppAction =
-  | { type: 'SET_ADMINS'; payload: AdminDocument[] }
-  | { type: 'SET_AUDITS'; payload: AuditDocument[] }
-  | { type: 'SET_CONFIGS'; payload: ConfigDocument[] }
   | { type: 'SET_MODAL'; payload: Partial<ModalState> }
   | { type: 'SET_OFFICIANTS'; payload: OfficiantDocument[] };
 
 export interface AppState {
-  admins: AdminDocument[] | null;
-  audits: AuditDocument[] | null;
-  configs: ConfigDocument[] | null;
   modal: Partial<ModalState>;
   officiants: OfficiantDocument[] | null;
 }

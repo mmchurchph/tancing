@@ -7,7 +7,7 @@ import { ConfigDocument } from '@/types/config';
  * @returns The created config document.
  */
 export const createConfig = async (
-  payload: Partial<ConfigDocument>
+  payload: Partial<ConfigDocument>,
 ): Promise<ConfigDocument> => {
   const now = new Date();
 
@@ -26,7 +26,7 @@ export const createConfig = async (
  * @returns The deleted config document or null if not found.
  */
 export const deleteConfig = async (
-  key: string
+  key: string,
 ): Promise<ConfigDocument | null> => {
   return await ConfigModel.findOneAndDelete({ key });
 };
@@ -47,11 +47,11 @@ export const getConfigs = async (): Promise<ConfigDocument[]> => {
  */
 export const updateConfig = async (
   key: string,
-  payload: Partial<ConfigDocument>
+  payload: Partial<ConfigDocument>,
 ): Promise<ConfigDocument | null> => {
   return await ConfigModel.findOneAndUpdate(
     { key },
     { ...payload, updatedAt: new Date() },
-    { returnDocument: 'after' }
+    { returnDocument: 'after' },
   );
 };
