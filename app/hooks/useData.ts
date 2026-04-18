@@ -1,11 +1,7 @@
 import { useCallback, useContext } from 'react';
 
 import { AppContext } from '@/lib/context';
-
-import { AdminDocument, OfficiantDocument } from '@mmchurchph/models';
-
-import { AuditDocument } from '@/types/audit';
-import { ConfigDocument } from '@/types/config';
+import { OfficiantDocument } from '@mmchurchph/models';
 import { ModalState } from '@/types/modal';
 
 export const useData = () => {
@@ -17,36 +13,20 @@ export const useData = () => {
 
   const { state, dispatch } = context;
 
-  const updateStateAdmins = useCallback(
-    (admins: AdminDocument[]) => dispatch({ type: 'SET_ADMINS', payload: admins }),
-    [dispatch],
-  );
-
-  const updateStateAudits = useCallback(
-    (audits: AuditDocument[]) => dispatch({ type: 'SET_AUDITS', payload: audits }),
-    [dispatch],
-  );
-
-  const updateStateConfigs = useCallback(
-    (configs: ConfigDocument[]) => dispatch({ type: 'SET_CONFIGS', payload: configs }),
-    [dispatch],
-  );
-
   const updateStateModal = useCallback(
-    (modal: Partial<ModalState>) => dispatch({ type: 'SET_MODAL', payload: modal }),
+    (modal: Partial<ModalState>) =>
+      dispatch({ type: 'SET_MODAL', payload: modal }),
     [dispatch],
   );
 
   const updateStateOfficiants = useCallback(
-    (officiants: OfficiantDocument[]) => dispatch({ type: 'SET_OFFICIANTS', payload: officiants }),
+    (officiants: OfficiantDocument[]) =>
+      dispatch({ type: 'SET_OFFICIANTS', payload: officiants }),
     [dispatch],
   );
 
   return {
     ...state,
-    updateStateAdmins,
-    updateStateAudits,
-    updateStateConfigs,
     updateStateModal,
     updateStateOfficiants,
   };

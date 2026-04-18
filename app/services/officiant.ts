@@ -7,7 +7,10 @@ export const createOfficiant = async ({
   first_name,
   middle_name,
   last_name,
-}: Pick<Officiant, 'first_name' | 'middle_name' | 'last_name'>): Promise<OfficiantDocument> => {
+}: Pick<
+  Officiant,
+  'first_name' | 'middle_name' | 'last_name'
+>): Promise<OfficiantDocument> => {
   return await OfficiantModel.create({
     officiant_id: uuidv4(),
     first_name,
@@ -18,7 +21,7 @@ export const createOfficiant = async ({
 };
 
 export const deleteOfficiant = async (
-  officiant_id: string
+  officiant_id: string,
 ): Promise<OfficiantDocument | null> => {
   return await OfficiantModel.findOneAndDelete({ officiant_id });
 };
@@ -29,11 +32,9 @@ export const getOfficiants = async (): Promise<OfficiantDocument[]> => {
 
 export const updateOfficiant = async (
   officiant_id: string,
-  data: Partial<Officiant>
+  data: Partial<Officiant>,
 ): Promise<OfficiantDocument | null> => {
-  return await OfficiantModel.findOneAndUpdate(
-    { officiant_id },
-    data,
-    { returnDocument: 'after' }
-  );
+  return await OfficiantModel.findOneAndUpdate({ officiant_id }, data, {
+    returnDocument: 'after',
+  });
 };

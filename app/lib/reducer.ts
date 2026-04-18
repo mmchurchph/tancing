@@ -2,21 +2,6 @@ import { AppAction, AppState } from '@/types/context';
 
 export const appReducer = (state: AppState, action: AppAction): AppState => {
   switch (action.type) {
-    case 'SET_ADMINS':
-      return {
-        ...state,
-        admins: action.payload,
-      };
-    case 'SET_AUDITS':
-      return {
-        ...state,
-        audits: action.payload,
-      };
-    case 'SET_CONFIGS':
-      return {
-        ...state,
-        configs: action.payload,
-      };
     case 'SET_MODAL':
       return {
         ...state,

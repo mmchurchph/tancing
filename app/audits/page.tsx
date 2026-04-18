@@ -1,31 +1,31 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-import { useData, useFetch } from '@/hooks';
-import { AuditDocument } from '@/types/audit';
+import { useFetch } from '@/hooks';
+import { AuditDocument } from '@mmchurchph/models';
 import { API_URLS } from '@/constants/api';
 import { formatDateISO } from '@/lib/utils';
 
 import styles from './Audits.module.scss';
 
+type AuditWithTimestamps = AuditDocument & { createdAt: Date };
+
 const Audits = () => {
-  const { audits, updateStateAudits } = useData();
+  const [audits, setAudits] = useState<AuditDocument[] | null>(null);
   const { fetchGetList, isLoading } = useFetch();
 
   useEffect(() => {
-    if (audits) return;
-
-    fetchGetList<AuditDocument>(API_URLS.AUDITS)
-      .then(updateStateAudits);
-  }, [audits, fetchGetList, updateStateAudits]);
+    fetchGetList<AuditDocument>(API_URLS.AUDITS).then(setAudits);
+  }, [fetchGetList]);
 
   return (
     <div className={styles.audits}>
       <h1>Audit Logs</h1>
       <div className={styles.tableHeader}>
         <p>ADMIN</p>
-        <p className={styles.longHeader}>ACTION</p>
+        <p>ACTION</p>
+        <p>TARGET</p>
         <p className={styles.shortHeader}>DATE</p>
         <p>LOCATION</p>
       </div>
@@ -35,19 +35,26 @@ const Audits = () => {
           <p>No audit logs found.</p>
         )}
         {audits &&
-          audits.map((audit) => (
-            <div className={styles.item} key={String(audit._id)}>
-              <p className={styles.name}>{audit.adminName}</p>
-              <div className={styles.longValue}>
-                <p>{audit.action.split(':')[0]}</p>
-                <p>{audit.action.split(':')[1]}</p>
+          audits.map(audit => {
+            const {
+              _id,
+              admin_name,
+              action,
+              target_type,
+              target_id,
+              location,
+              createdAt,
+            } = audit as AuditWithTimestamps;
+            return (
+              <div className={styles.item} key={String(_id)}>
+                <p className={styles.name}>{admin_name}</p>
+                <p>{action}</p>
+                <p>{target_type ? `${target_type}${target_id ? `:${target_id}` : ''}` : '—'}</p>
+                <p className={styles.shortValue}>{formatDateISO(createdAt)}</p>
+                <p>{location}</p>
               </div>
-              <p className={styles.shortValue}>
-                {formatDateISO(audit.createdAt)}
-              </p>
-              <p>{audit.location}</p>
-            </div>
-          ))}
+            );
+          })}
       </div>
     </div>
   );
