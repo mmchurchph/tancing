@@ -39,22 +39,9 @@ const Settings = () => {
       type: keyof Pick<ConfigDocument, 'key' | 'value'>,
       e: ChangeEvent<HTMLInputElement>,
     ) => {
-      let updatedValue = e.target.value;
-
-      if (
-        officiants &&
-        formValues.key === 'church_minister' &&
-        e.target.value === 'null'
-      ) {
-        updatedValue = officiants[0]?.officiant_id || '';
-      }
-
-      setFormValues(prev => ({
-        ...prev,
-        [type]: updatedValue !== '' ? updatedValue : '',
-      }));
+      setFormValues(prev => ({ ...prev, [type]: e.target.value }));
     },
-    [formValues.key, officiants],
+    [],
   );
 
   const createConfig = useCallback(async () => {
@@ -159,14 +146,14 @@ const Settings = () => {
           onChange={e => updateFormValues('key', e)}
           placeholder="Enter Key"
           value={formValues.key}
-          disabled={!editedKey && (isLoading || isSubmitting)}
+          disabled={isLoading || isSubmitting}
         />
         <input
           type="text"
           onChange={e => updateFormValues('value', e)}
           placeholder="Enter Value"
           value={formValues.value}
-          disabled={!editedKey && (isLoading || isSubmitting)}
+          disabled={isLoading || isSubmitting}
         />
         <button
           onClick={createConfig}
@@ -189,7 +176,7 @@ const Settings = () => {
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
-        {(isLoading || !configs || !officiants) && <div>Loading...</div>}
+        {(isLoading || !configs) && <div>Loading...</div>}
         {!isLoading && configs && !configs.length && (
           <div>No configurations found.</div>
         )}
