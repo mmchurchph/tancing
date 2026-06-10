@@ -1,23 +1,46 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { useFetch } from '@/hooks';
 import { AuditDocument } from '@mmchurchph/models';
+
 import { API_URLS } from '@/constants/api';
+import { useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
 
 import styles from './Audits.module.scss';
 
 type AuditWithTimestamps = AuditDocument & { createdAt: Date };
 
+const PAGE_SIZE = 20;
+
 const Audits = () => {
   const [audits, setAudits] = useState<AuditDocument[] | null>(null);
+  const [skip, setSkip] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
   const { fetchGetList, isLoading } = useFetch();
 
+  const loadAudits = useCallback(
+    async (currentSkip: number) => {
+      const url = `${API_URLS.AUDITS}?limit=${PAGE_SIZE}&skip=${currentSkip}`;
+      const results = await fetchGetList<AuditDocument>(url);
+      setAudits(prev =>
+        currentSkip === 0 ? results : [...(prev ?? []), ...results],
+      );
+      setHasMore(results.length === PAGE_SIZE);
+    },
+    [fetchGetList],
+  );
+
   useEffect(() => {
-    fetchGetList<AuditDocument>(API_URLS.AUDITS).then(setAudits);
-  }, [fetchGetList]);
+    loadAudits(0);
+  }, [loadAudits]);
+
+  const handleLoadMore = () => {
+    const nextSkip = skip + PAGE_SIZE;
+    setSkip(nextSkip);
+    loadAudits(nextSkip);
+  };
 
   return (
     <div className={styles.audits}>
@@ -30,7 +53,7 @@ const Audits = () => {
         <p>LOCATION</p>
       </div>
       <div className={styles.list}>
-        {isLoading && <p>Loading...</p>}
+        {isLoading && audits === null && <p>Loading...</p>}
         {!isLoading && audits && audits.length === 0 && (
           <p>No audit logs found.</p>
         )}
@@ -49,13 +72,25 @@ const Audits = () => {
               <div className={styles.item} key={String(_id)}>
                 <p className={styles.name}>{admin_name}</p>
                 <p>{action}</p>
-                <p>{target_type ? `${target_type}${target_id ? `:${target_id}` : ''}` : '—'}</p>
+                <p>
+                  {target_type
+                    ? `${target_type}${target_id ? `:${target_id}` : ''}`
+                    : '—'}
+                </p>
                 <p className={styles.shortValue}>{formatDateISO(createdAt)}</p>
                 <p>{location}</p>
               </div>
             );
           })}
       </div>
+      {hasMore && audits !== null && audits.length > 0 && (
+        <button
+          className={styles.loadMore}
+          disabled={isLoading}
+          onClick={handleLoadMore}>
+          {isLoading ? 'Loading...' : 'Load More'}
+        </button>
+      )}
     </div>
   );
 };

@@ -6,11 +6,9 @@ import { OfficiantDocument } from '@mmchurchph/models';
 
 import { Modal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
-
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
-
 import { ConfigDocument } from '@/types/config';
 
 import styles from './Settings.module.scss';

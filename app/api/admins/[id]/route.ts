@@ -5,7 +5,6 @@ import { AdminDocument } from '@mmchurchph/models';
 import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
 import { generateCode } from '@/lib/utils';
-
 import { deleteAdmin, updateAdmin } from '@/services/admin';
 
 export const DELETE = withApiAuth(

@@ -1,7 +1,8 @@
 import { useCallback, useContext } from 'react';
 
-import { AppContext } from '@/lib/context';
 import { OfficiantDocument } from '@mmchurchph/models';
+
+import { AppContext } from '@/lib/context';
 import { ModalState } from '@/types/modal';
 
 export const useData = () => {
