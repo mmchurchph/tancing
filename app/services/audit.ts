@@ -1,11 +1,5 @@
 import { AuditDocument, AuditModel } from '@mmchurchph/models';
 
-/**
- * Retrieves all audit documents.
- * @returns An array of audit documents.
- */
-const AUDIT_LIMIT = 100;
-
-export const getAudits = async (): Promise<AuditDocument[]> => {
-  return await AuditModel.find({}).limit(AUDIT_LIMIT).sort({ createdAt: -1 });
+export const getAudits = async (limit = 20, skip = 0): Promise<AuditDocument[]> => {
+  return await AuditModel.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit);
 };
