@@ -6,9 +6,7 @@ import { auth } from '@clerk/nextjs/server';
 
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-
 import { AppProvider } from '@/lib/context';
-
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
 

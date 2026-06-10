@@ -2,17 +2,18 @@
 
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
+import { OfficiantDocument } from '@mmchurchph/models';
+import { Officiant } from '@mmchurchph/types';
+
 import { Modal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
-import { OfficiantDocument } from '@mmchurchph/models';
-import { Officiant } from '@mmchurchph/types';
 
 import styles from './Officiants.module.scss';
 
-type OfficiantWithTimestamps = OfficiantDocument & { createdAt: Date; updatedAt: Date };
 type OfficiantFormFields = Pick<Officiant, 'first_name' | 'middle_name' | 'last_name'>;
+type OfficiantWithTimestamps = OfficiantDocument & { createdAt: Date; updatedAt: Date };
 
 const Officiants = () => {
   const { modal, officiants, updateStateModal, updateStateOfficiants } =

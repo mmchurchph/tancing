@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { OfficiantDocument } from '@mmchurchph/models';
+
 import { ModalState } from '@/types/modal';
 
 export type AppAction =

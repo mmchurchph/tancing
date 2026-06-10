@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
-
 import { deleteConfig, updateConfig } from '@/services/config';
 
 export const DELETE = withApiAuth(
