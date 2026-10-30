@@ -3,12 +3,13 @@ import { NextResponse } from 'next/server';
 import { AdminDocument } from '@mmchurchph/models';
 
 import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
 import { generateCode } from '@/lib/utils';
 import { deleteAdmin, updateAdmin } from '@/services/admin';
+import { createAudit } from '@/services/audit';
 
 export const DELETE = withApiAuth(
-  async (_request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
 
     try {
@@ -18,6 +19,21 @@ export const DELETE = withApiAuth(
 
       if (!deletedAdmin) {
         return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+      }
+
+      try {
+        await createAudit(
+          await getAuditActor(),
+          'Admin Deleted',
+          getRequestLocation(request),
+          {
+            target_type: 'Admin',
+            target_id: deletedAdmin.admin_id,
+            details: { name: deletedAdmin.name },
+          },
+        );
+      } catch (auditError) {
+        console.error('Failed to create audit for Admin Deleted', auditError);
       }
 
       return NextResponse.json(deletedAdmin);

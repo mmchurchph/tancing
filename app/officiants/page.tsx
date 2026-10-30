@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { OfficiantDocument } from '@mmchurchph/models';
 import { Officiant } from '@mmchurchph/types';
@@ -50,6 +50,20 @@ const Officiants = () => {
   const [editIsMinister, setEditIsMinister] = useState(false);
   const [officiantToToggle, setOfficiantToToggle] =
     useState<OfficiantDocument | null>(null);
+
+  const sortedOfficiants = useMemo(
+    () =>
+      officiants
+        ? [...officiants].sort((a, b) =>
+            formatOfficiantName(a).localeCompare(
+              formatOfficiantName(b),
+              undefined,
+              { sensitivity: 'base' },
+            ),
+          )
+        : null,
+    [officiants],
+  );
 
   const isTogglingMinister =
     !!officiantToToggle?.is_active &&
@@ -262,8 +276,8 @@ const Officiants = () => {
         {!isLoading && officiants && officiants.length === 0 && (
           <div>No officiants found.</div>
         )}
-        {officiants &&
-          (officiants as OfficiantWithTimestamps[]).map(officiant => (
+        {sortedOfficiants &&
+          (sortedOfficiants as OfficiantWithTimestamps[]).map(officiant => (
             <div className={styles.item} key={officiant.officiant_id}>
               <p className={styles.name}>
                 {formatOfficiantName(officiant)}

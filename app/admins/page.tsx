@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { AdminDocument } from '@mmchurchph/models';
 
@@ -29,6 +29,16 @@ const Admins = () => {
 
   const [name, setName] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const sortedAdmins = useMemo(
+    () =>
+      admins
+        ? [...admins].sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+          )
+        : null,
+    [admins],
+  );
 
   const updateName = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -149,8 +159,8 @@ const Admins = () => {
         {!isLoading && admins && admins.length === 0 && (
           <div>No administrators found.</div>
         )}
-        {admins &&
-          admins.map(admin => (
+        {sortedAdmins &&
+          sortedAdmins.map(admin => (
             <div className={styles.item} key={admin.admin_id}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.password}</p>
