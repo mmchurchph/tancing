@@ -1,8 +1,10 @@
-import { Document } from 'mongoose';
+import { HydratedDocument } from 'mongoose';
 
-export interface ConfigDocument extends Document {
+export interface Config {
   key: string;
   value: string;
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type ConfigDocument = HydratedDocument<Config>;

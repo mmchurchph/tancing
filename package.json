@@ -1,36 +1,38 @@
 {
   "name": "tancing",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "author": {
     "email": "nesceal@delizo.us",
     "name": "Nesceal Delizo"
   },
   "license": "MIT",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.0.8",
+    "@clerk/nextjs": "^7.9.22",
     "@mmchurchph/models": "^0.3.1",
-    "mongoose": "^9.4.1",
-    "next": "^16.2.2",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "uuid": "^13.0.0"
+    "mongoose": "^9.11.4",
+    "next": "^16.4.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.5",
     "@mmchurchph/types": "^0.3.0",
-    "@types/node": "^25.5.2",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^10.2.0",
-    "eslint-config-next": "^16.2.2",
-    "sass": "^1.99.0",
-    "typescript": "^6.0.2"
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.3",
+    "sass": "^1.107.0",
+    "typescript": "^6.0.3"
   }
 }

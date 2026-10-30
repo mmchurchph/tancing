@@ -20,26 +20,32 @@ const Audits = () => {
   const [hasMore, setHasMore] = useState(true);
   const { fetchGetList, isLoading } = useFetch();
 
-  const loadAudits = useCallback(
-    async (currentSkip: number) => {
-      const url = `${API_URLS.AUDITS}?limit=${PAGE_SIZE}&skip=${currentSkip}`;
-      const results = await fetchGetList<AuditDocument>(url);
+  const fetchAudits = useCallback(
+    (currentSkip: number) =>
+      fetchGetList<AuditDocument>(
+        `${API_URLS.AUDITS}?limit=${PAGE_SIZE}&skip=${currentSkip}`,
+      ),
+    [fetchGetList],
+  );
+
+  const updateAudits = useCallback(
+    (results: AuditDocument[], currentSkip: number) => {
       setAudits(prev =>
         currentSkip === 0 ? results : [...(prev ?? []), ...results],
       );
       setHasMore(results.length === PAGE_SIZE);
     },
-    [fetchGetList],
+    [],
   );
 
   useEffect(() => {
-    loadAudits(0);
-  }, [loadAudits]);
+    fetchAudits(0).then(results => updateAudits(results, 0));
+  }, [fetchAudits, updateAudits]);
 
   const handleLoadMore = () => {
     const nextSkip = skip + PAGE_SIZE;
     setSkip(nextSkip);
-    loadAudits(nextSkip);
+    fetchAudits(nextSkip).then(results => updateAudits(results, nextSkip));
   };
 
   return (
