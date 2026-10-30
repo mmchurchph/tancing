@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
 import { createAdmin, getAdmins } from '@/services/admin';
+import { createAudit } from '@/services/audit';
 
 export const GET = withApiAuth(async () => {
   try {
@@ -24,6 +25,21 @@ export const POST = withApiAuth(async (request: Request) => {
 
     const { payload } = await request.json();
     const admin = await createAdmin(payload);
+
+    try {
+      await createAudit(
+        await getAuditActor(),
+        'Admin Created',
+        getRequestLocation(request),
+        {
+          target_type: 'Admin',
+          target_id: admin.admin_id,
+          details: { name: admin.name },
+        },
+      );
+    } catch (auditError) {
+      console.error('Failed to create audit for Admin Created', auditError);
+    }
 
     return NextResponse.json(admin, { status: 201 });
   } catch (error) {
