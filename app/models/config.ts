@@ -1,13 +1,13 @@
 import { model, models, Schema } from 'mongoose';
 
-import { ConfigDocument } from '@/types/config';
+import { Config } from '@/types/config';
 
 const MONGODB_COLLECTION_CONFIGS = process.env.MONGODB_COLLECTION_CONFIGS;
 
 if (!MONGODB_COLLECTION_CONFIGS)
   throw new Error('Tancing: Missing MONGODB_COLLECTION_CONFIGS');
 
-const ConfigSchema = new Schema<ConfigDocument>(
+const ConfigSchema = new Schema<Config>(
   {
     key: { type: String, required: true, unique: true },
     value: { type: String, required: true },
@@ -18,4 +18,4 @@ const ConfigSchema = new Schema<ConfigDocument>(
 );
 
 export const ConfigModel =
-  models.Config || model<ConfigDocument>('Config', ConfigSchema);
+  models.Config || model<Config>('Config', ConfigSchema);
