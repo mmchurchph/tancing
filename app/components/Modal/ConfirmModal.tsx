@@ -10,6 +10,7 @@ interface ConfirmModalProps {
   cancelLabel?: string;
   children: ReactNode;
   confirmLabel?: string;
+  isConfirmDisabled?: boolean;
   isError?: boolean;
   isOpen: boolean;
   onClose: () => void;
@@ -20,6 +21,7 @@ export const ConfirmModal = ({
   cancelLabel = 'Cancel',
   children,
   confirmLabel,
+  isConfirmDisabled = false,
   isError = false,
   isOpen,
   onClose,
@@ -39,7 +41,10 @@ export const ConfirmModal = ({
             {cancelLabel}
           </button>
         )}
-        <button type="button" onClick={handleConfirm}>
+        <button
+          type="button"
+          onClick={handleConfirm}
+          disabled={isConfirmDisabled}>
           {confirmLabel ?? (isError ? 'Close' : 'Confirm')}
         </button>
       </ModalFooter>

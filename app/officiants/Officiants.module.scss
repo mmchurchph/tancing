@@ -59,9 +59,38 @@
   font-size: 18px;
 }
 
+.status {
+  border: 1px solid;
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 11px;
+}
+
+.active {
+  background: rgba(46, 158, 91, 0.15);
+  border-color: rgba(46, 158, 91, 0.5);
+  color: #2e9e5b;
+}
+
+.inactive {
+  background: rgba(214, 69, 69, 0.15);
+  border-color: rgba(214, 69, 69, 0.5);
+  color: #d64545;
+}
+
 .actions {
   display: flex;
   gap: 17px;
+}
+
+.editModal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
 }
 
 .deleteModal {

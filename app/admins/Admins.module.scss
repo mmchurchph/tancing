@@ -53,6 +53,10 @@
     font-weight: 600;
     width: 150px;
   }
+
+  .name {
+    width: 150px;
+  }
 }
 
 .name {
@@ -64,7 +68,15 @@
   justify-content: space-between;
 }
 
-.deleteModal {
+.editModal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
+}
+
+.deleteModal,
+.refreshModal {
   p:last-child {
     font-size: 24px;
     font-weight: 700;

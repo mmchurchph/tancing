@@ -4,6 +4,7 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { OfficiantDocument } from '@mmchurchph/models';
 
+import { TrashIcon } from '@/components/Icons';
 import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
@@ -217,9 +218,12 @@ const Settings = () => {
                   Save
                 </button>
                 <button
+                  className="iconButton"
                   onClick={() => setConfigToDelete(config)}
-                  disabled={isLoading || isSubmitting}>
-                  Delete
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Delete"
+                  title="Delete">
+                  <TrashIcon />
                 </button>
               </div>
             </div>

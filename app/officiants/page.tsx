@@ -5,6 +5,7 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { OfficiantDocument } from '@mmchurchph/models';
 import { Officiant } from '@mmchurchph/types';
 
+import { EditIcon, TrashIcon } from '@/components/Icons';
 import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
@@ -12,8 +13,14 @@ import { formatDateISO } from '@/lib/utils';
 
 import styles from './Officiants.module.scss';
 
-type OfficiantFormFields = Pick<Officiant, 'first_name' | 'middle_name' | 'last_name'>;
-type OfficiantWithTimestamps = OfficiantDocument & { createdAt: Date; updatedAt: Date };
+type OfficiantFormFields = Pick<
+  Officiant,
+  'first_name' | 'middle_name' | 'last_name'
+>;
+type OfficiantWithTimestamps = OfficiantDocument & {
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 const Officiants = () => {
   const { officiants, updateStateOfficiants } = useData();
@@ -31,6 +38,13 @@ const Officiants = () => {
   const [notice, setNotice] = useState<string>('');
   const [officiantToDelete, setOfficiantToDelete] =
     useState<OfficiantDocument | null>(null);
+  const [officiantToEdit, setOfficiantToEdit] =
+    useState<OfficiantDocument | null>(null);
+  const [editValues, setEditValues] = useState<OfficiantFormFields>({
+    first_name: '',
+    middle_name: '',
+    last_name: '',
+  });
 
   const updateFormValues = useCallback(
     (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
@@ -96,6 +110,54 @@ const Officiants = () => {
     [fetchDelete, officiants, updateStateOfficiants],
   );
 
+  const updateEditValues = useCallback(
+    (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
+      setEditValues(prev => ({ ...prev, [type]: e.target.value }));
+    },
+    [],
+  );
+
+  const openEditOfficiant = useCallback((officiant: OfficiantDocument) => {
+    setEditValues({
+      first_name: officiant.first_name,
+      middle_name: officiant.middle_name ?? '',
+      last_name: officiant.last_name,
+    });
+    setOfficiantToEdit(officiant);
+  }, []);
+
+  const editOfficiant = useCallback(
+    async (officiant_id: string, values: OfficiantFormFields) => {
+      if (!officiants) return;
+
+      const updatedOfficiant = await fetchPatch<OfficiantDocument>(
+        `${API_URLS.OFFICIANTS}/${officiant_id}`,
+        { ...values },
+      );
+
+      if (updatedOfficiant) {
+        const newOfficiants = officiants.map(officiant =>
+          officiant.officiant_id === updatedOfficiant.officiant_id
+            ? updatedOfficiant
+            : officiant,
+        );
+
+        updateStateOfficiants(newOfficiants);
+
+        setNotice(
+          `Officiant ${updatedOfficiant.first_name}${
+            updatedOfficiant.middle_name
+              ? ` ${updatedOfficiant.middle_name}`
+              : ''
+          } ${updatedOfficiant.last_name} has been updated!`,
+        );
+      } else {
+        setNotice('Failed to update officiant. Please try again later.');
+      }
+    },
+    [fetchPatch, officiants, updateStateOfficiants],
+  );
+
   const toggleOfficiant = useCallback(
     async (officiant_id: string, is_active: boolean) => {
       if (!officiants) return;
@@ -133,8 +195,9 @@ const Officiants = () => {
   useEffect(() => {
     if (officiants) return;
 
-    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS)
-      .then(updateStateOfficiants);
+    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS).then(
+      updateStateOfficiants,
+    );
   }, [fetchGetList, officiants, updateStateOfficiants]);
 
   return (
@@ -183,11 +246,11 @@ const Officiants = () => {
       </div>
       <div className={styles.list}>
         {(isLoading || !officiants) && <div>Loading...</div>}
-        {!isLoading &&
-          officiants &&
-          officiants.length === 0 && <div>No officiants found.</div>}
+        {!isLoading && officiants && officiants.length === 0 && (
+          <div>No officiants found.</div>
+        )}
         {officiants &&
-          (officiants as OfficiantWithTimestamps[]).map((officiant) => (
+          (officiants as OfficiantWithTimestamps[]).map(officiant => (
             <div className={styles.item} key={officiant.officiant_id}>
               <p
                 className={
@@ -200,20 +263,39 @@ const Officiants = () => {
                 {formatDateISO(officiant.updatedAt)}
               </p>
               <p className={styles.shortValue}>
-                {officiant.is_active ? 'ACTIVE' : 'INACTIVE'}
+                <span
+                  className={`${styles.status} ${
+                    officiant.is_active ? styles.active : styles.inactive
+                  }`}>
+                  {officiant.is_active ? 'ACTIVE' : 'INACTIVE'}
+                </span>
               </p>
               <div className={styles.actions}>
                 <button
+                  className="iconButton"
+                  onClick={() => openEditOfficiant(officiant)}
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Edit"
+                  title="Edit">
+                  <EditIcon />
+                </button>
+                <button
                   onClick={() =>
-                    toggleOfficiant(officiant.officiant_id, officiant.is_active ?? false)
+                    toggleOfficiant(
+                      officiant.officiant_id,
+                      officiant.is_active ?? false,
+                    )
                   }
                   disabled={isLoading || isSubmitting}>
                   {officiant.is_active ? 'Disable' : 'Enable'}
                 </button>
                 <button
+                  className="iconButton"
                   onClick={() => setOfficiantToDelete(officiant)}
-                  disabled={isLoading || isSubmitting}>
-                  Delete
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Delete"
+                  title="Delete">
+                  <TrashIcon />
                 </button>
               </div>
             </div>
@@ -230,6 +312,36 @@ const Officiants = () => {
           <p>
             {officiantToDelete?.first_name} {officiantToDelete?.last_name}
           </p>
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!officiantToEdit}
+        isConfirmDisabled={!editValues.first_name || !editValues.last_name}
+        onClose={() => setOfficiantToEdit(null)}
+        onConfirm={() =>
+          officiantToEdit &&
+          editOfficiant(officiantToEdit.officiant_id, editValues)
+        }>
+        <div className={styles.editModal}>
+          <p>Edit officiant name:</p>
+          <input
+            type="text"
+            onChange={e => updateEditValues('first_name', e)}
+            placeholder="First Name"
+            value={editValues.first_name}
+          />
+          <input
+            type="text"
+            onChange={e => updateEditValues('middle_name', e)}
+            placeholder="Middle Name (Optional)"
+            value={editValues.middle_name}
+          />
+          <input
+            type="text"
+            onChange={e => updateEditValues('last_name', e)}
+            placeholder="Last Name"
+            value={editValues.last_name}
+          />
         </div>
       </ConfirmModal>
     </div>
