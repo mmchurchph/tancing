@@ -7,5 +7,10 @@
 export const formatDateISO = (date?: Date) => {
   if (!date) return '—';
   const toFormat = new Date(date);
-  return toFormat.toISOString().split('T')[0];
+
+  const year = toFormat.getFullYear();
+  const month = String(toFormat.getMonth() + 1).padStart(2, '0');
+  const day = String(toFormat.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
 };
