@@ -4,26 +4,33 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { AdminDocument } from '@mmchurchph/models';
 
-import { Modal } from '@/components/Modal';
+import { EditIcon, TrashIcon } from '@/components/Icons';
+import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
-import { useData, useFetch } from '@/hooks';
+import { useFetch } from '@/hooks';
 import { formatDateLong, formatTimeISO } from '@/lib/utils';
 
 import styles from './Admins.module.scss';
 
 const Admins = () => {
   const [admins, setAdmins] = useState<AdminDocument[] | null>(null);
-  const { modal, updateStateModal } = useData();
+  const [adminToDelete, setAdminToDelete] = useState<AdminDocument | null>(
+    null,
+  );
+  const [adminToEdit, setAdminToEdit] = useState<AdminDocument | null>(null);
+  const [adminToRefresh, setAdminToRefresh] = useState<AdminDocument | null>(
+    null,
+  );
+  const [editName, setEditName] = useState<string>('');
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [name, setName] = useState<string>('');
-  const [notice, setNotice] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const updateName = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    setNotice('');
     setName(e.target.value);
   }, []);
 
@@ -36,9 +43,8 @@ const Admins = () => {
 
     if (newAdmin) {
       setAdmins(prev => (prev ? [...prev, newAdmin] : [newAdmin]));
-      setNotice(`${newAdmin.name} has been added as an admin!`);
     } else {
-      setNotice('Failed to create admin. Please try again later.');
+      setErrorMessage('Failed to create admin. Please try again later.');
     }
 
     setName('');
@@ -57,29 +63,37 @@ const Admins = () => {
             prev?.filter(admin => admin.admin_id !== deletedAdmin.admin_id) ??
             null,
         );
-        setNotice(`Admin ${deletedAdmin.name} has been deleted!`);
       } else {
-        setNotice('Failed to delete admin. Please try again later.');
+        setErrorMessage('Failed to delete admin. Please try again later.');
       }
     },
     [fetchDelete],
   );
 
-  const confirmDeleteAdmin = useCallback(
-    (admin: AdminDocument) => {
-      updateStateModal({
-        isOpen: true,
-        isError: false,
-        content: (
-          <div className={styles.deleteModal}>
-            <p>Are you sure you want to delete admin:</p>
-            <p>{admin.name}</p>
-          </div>
-        ),
-        onConfirm: () => deleteAdmin(admin.admin_id),
-      });
+  const openEditAdmin = useCallback((admin: AdminDocument) => {
+    setEditName(admin.name);
+    setAdminToEdit(admin);
+  }, []);
+
+  const editAdmin = useCallback(
+    async (adminId: string, name: string) => {
+      const updatedAdmin = await fetchPatch<AdminDocument>(
+        `${API_URLS.ADMINS}/${adminId}`,
+        { name },
+      );
+
+      if (updatedAdmin) {
+        setAdmins(
+          prev =>
+            prev?.map(admin =>
+              admin.admin_id === updatedAdmin.admin_id ? updatedAdmin : admin,
+            ) ?? null,
+        );
+      } else {
+        setErrorMessage('Failed to update admin. Please try again later.');
+      }
     },
-    [deleteAdmin, updateStateModal],
+    [fetchPatch],
   );
 
   const refreshCode = useCallback(
@@ -96,9 +110,8 @@ const Admins = () => {
               admin.admin_id === updatedAdmin.admin_id ? updatedAdmin : admin,
             ) ?? null,
         );
-        setNotice(`Admin ${updatedAdmin.name} has been assigned a new code!`);
       } else {
-        setNotice('Failed to refresh code. Please try again later.');
+        setErrorMessage('Failed to refresh code. Please try again later.');
       }
     },
     [fetchPatch],
@@ -121,15 +134,12 @@ const Admins = () => {
         />
         <button
           onClick={createAdmin}
-          disabled={
-            isLoading || isSubmitting || name.length === 0 || modal.isOpen
-          }>
+          disabled={isLoading || isSubmitting || name.length === 0}>
           Create Admin
         </button>
-        <p className={styles.notice}>{notice}</p>
       </div>
       <div className={styles.tableHeader}>
-        <p>NAME</p>
+        <p className={styles.smallHeader}>NAME</p>
         <p className={styles.smallHeader}>CODE</p>
         <p>LAST LOGIN</p>
         <p>ACTIONS</p>
@@ -151,20 +161,73 @@ const Admins = () => {
               </p>
               <div className={styles.actions}>
                 <button
-                  onClick={() => refreshCode(admin.admin_id)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
+                  className="iconButton"
+                  onClick={() => openEditAdmin(admin)}
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Edit"
+                  title="Edit">
+                  <EditIcon />
+                </button>
+                <button
+                  onClick={() => setAdminToRefresh(admin)}
+                  disabled={isLoading || isSubmitting}>
                   Refresh Code
                 </button>
                 <button
-                  onClick={() => confirmDeleteAdmin(admin)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
-                  Delete
+                  className="iconButton"
+                  onClick={() => setAdminToDelete(admin)}
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Delete"
+                  title="Delete">
+                  <TrashIcon />
                 </button>
               </div>
             </div>
           ))}
       </div>
-      {modal.isOpen && <Modal />}
+      <ConfirmModal
+        isOpen={!!adminToDelete}
+        onClose={() => setAdminToDelete(null)}
+        onConfirm={() => adminToDelete && deleteAdmin(adminToDelete.admin_id)}>
+        <div className={styles.deleteModal}>
+          <p>Are you sure you want to delete admin:</p>
+          <p>{adminToDelete?.name}</p>
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!adminToRefresh}
+        onClose={() => setAdminToRefresh(null)}
+        onConfirm={() =>
+          adminToRefresh && refreshCode(adminToRefresh.admin_id)
+        }>
+        <div className={styles.refreshModal}>
+          <p>Are you sure you want to refresh the code for admin:</p>
+          <p>{adminToRefresh?.name}</p>
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!adminToEdit}
+        isConfirmDisabled={editName.length === 0}
+        onClose={() => setAdminToEdit(null)}
+        onConfirm={() =>
+          adminToEdit && editAdmin(adminToEdit.admin_id, editName)
+        }>
+        <div className={styles.editModal}>
+          <p>Edit admin name:</p>
+          <input
+            type="text"
+            onChange={e => setEditName(e.target.value)}
+            placeholder="Enter Name"
+            value={editName}
+          />
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!errorMessage}
+        isError
+        onClose={() => setErrorMessage(null)}>
+        <p>{errorMessage}</p>
+      </ConfirmModal>
     </div>
   );
 };

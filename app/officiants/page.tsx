@@ -5,22 +5,30 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { OfficiantDocument } from '@mmchurchph/models';
 import { Officiant } from '@mmchurchph/types';
 
-import { Modal } from '@/components/Modal';
+import { CrossIcon, EditIcon, TrashIcon } from '@/components/Icons';
+import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
-import { formatDateISO } from '@/lib/utils';
+import { formatDateISO, formatOfficiantName } from '@/lib/utils';
+import { ConfigDocument } from '@/types/config';
 
 import styles from './Officiants.module.scss';
 
-type OfficiantFormFields = Pick<Officiant, 'first_name' | 'middle_name' | 'last_name'>;
-type OfficiantWithTimestamps = OfficiantDocument & { createdAt: Date; updatedAt: Date };
+type OfficiantFormFields = Pick<
+  Officiant,
+  'first_name' | 'middle_name' | 'last_name'
+>;
+type OfficiantWithTimestamps = OfficiantDocument & {
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 const Officiants = () => {
-  const { modal, officiants, updateStateModal, updateStateOfficiants } =
-    useData();
+  const { officiants, updateStateOfficiants } = useData();
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
+  const [churchMinisterId, setChurchMinisterId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formValues, setFormValues] = useState<OfficiantFormFields>({
@@ -29,7 +37,23 @@ const Officiants = () => {
     last_name: '',
   });
 
-  const [notice, setNotice] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [officiantToDelete, setOfficiantToDelete] =
+    useState<OfficiantDocument | null>(null);
+  const [officiantToEdit, setOfficiantToEdit] =
+    useState<OfficiantDocument | null>(null);
+  const [editValues, setEditValues] = useState<OfficiantFormFields>({
+    first_name: '',
+    middle_name: '',
+    last_name: '',
+  });
+  const [editIsMinister, setEditIsMinister] = useState(false);
+  const [officiantToToggle, setOfficiantToToggle] =
+    useState<OfficiantDocument | null>(null);
+
+  const isTogglingMinister =
+    !!officiantToToggle?.is_active &&
+    officiantToToggle.officiant_id === churchMinisterId;
 
   const updateFormValues = useCallback(
     (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
@@ -52,14 +76,8 @@ const Officiants = () => {
         : [newOfficiant];
 
       updateStateOfficiants(updatedOfficiants);
-
-      setNotice(
-        `${newOfficiant.first_name}${
-          newOfficiant.middle_name ? ` ${newOfficiant.middle_name}` : ''
-        } ${newOfficiant.last_name} has been added as an officiant!`,
-      );
     } else {
-      setNotice('Failed to create officiant. Please try again later.');
+      setErrorMessage('Failed to create officiant. Please try again later.');
     }
 
     setFormValues({ first_name: '', middle_name: '', last_name: '' });
@@ -80,38 +98,78 @@ const Officiants = () => {
         );
 
         updateStateOfficiants(newOfficiants);
-
-        setNotice(
-          `Officiant ${deletedOfficiant.first_name}${
-            deletedOfficiant.middle_name
-              ? ` ${deletedOfficiant.middle_name}`
-              : ''
-          } ${deletedOfficiant.last_name} has been deleted!`,
-        );
       } else {
-        setNotice('Failed to delete officiant. Please try again later.');
+        setErrorMessage('Failed to delete officiant. Please try again later.');
       }
     },
     [fetchDelete, officiants, updateStateOfficiants],
   );
 
-  const confirmDeleteOfficiant = useCallback(
-    (officiant: OfficiantDocument) => {
-      updateStateModal({
-        isOpen: true,
-        isError: false,
-        content: (
-          <div className={styles.deleteModal}>
-            <p>Are you sure you want to delete officiant:</p>
-            <p>
-              {officiant.first_name} {officiant.last_name}
-            </p>
-          </div>
-        ),
-        onConfirm: () => deleteOfficiant(officiant.officiant_id),
-      });
+  const updateEditValues = useCallback(
+    (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
+      setEditValues(prev => ({ ...prev, [type]: e.target.value }));
     },
-    [deleteOfficiant, updateStateModal],
+    [],
+  );
+
+  const openEditOfficiant = useCallback(
+    (officiant: OfficiantDocument) => {
+      setEditValues({
+        first_name: officiant.first_name,
+        middle_name: officiant.middle_name ?? '',
+        last_name: officiant.last_name,
+      });
+      setEditIsMinister(officiant.officiant_id === churchMinisterId);
+      setOfficiantToEdit(officiant);
+    },
+    [churchMinisterId],
+  );
+
+  const updateChurchMinister = useCallback(
+    async (officiant_id: string) => {
+      const updatedConfig = churchMinisterId
+        ? await fetchPatch<ConfigDocument>(
+            `${API_URLS.CONFIGS}/church_minister`,
+            { value: officiant_id },
+          )
+        : await fetchPost<ConfigDocument>(`${API_URLS.CONFIGS}/`, {
+            payload: { key: 'church_minister', value: officiant_id },
+          });
+
+      if (!updatedConfig) {
+        setErrorMessage(
+          'Failed to set church minister. Please try again later.',
+        );
+        return;
+      }
+
+      setChurchMinisterId(updatedConfig.value);
+    },
+    [churchMinisterId, fetchPatch, fetchPost],
+  );
+
+  const editOfficiant = useCallback(
+    async (officiant_id: string, values: OfficiantFormFields) => {
+      if (!officiants) return;
+
+      const updatedOfficiant = await fetchPatch<OfficiantDocument>(
+        `${API_URLS.OFFICIANTS}/${officiant_id}`,
+        { ...values },
+      );
+
+      if (updatedOfficiant) {
+        const newOfficiants = officiants.map(officiant =>
+          officiant.officiant_id === updatedOfficiant.officiant_id
+            ? updatedOfficiant
+            : officiant,
+        );
+
+        updateStateOfficiants(newOfficiants);
+      } else {
+        setErrorMessage('Failed to update officiant. Please try again later.');
+      }
+    },
+    [fetchPatch, officiants, updateStateOfficiants],
   );
 
   const toggleOfficiant = useCallback(
@@ -131,18 +189,8 @@ const Officiants = () => {
         );
 
         updateStateOfficiants(newOfficiants);
-
-        setNotice(
-          `Officiant ${updatedOfficiant.first_name}${
-            updatedOfficiant.middle_name
-              ? ` ${updatedOfficiant.middle_name}`
-              : ''
-          } ${updatedOfficiant.last_name} has been ${
-            updatedOfficiant.is_active ? 'activated' : 'deactivated'
-          }!`,
-        );
       } else {
-        setNotice('Failed to update officiant. Please try again later.');
+        setErrorMessage('Failed to update officiant. Please try again later.');
       }
     },
     [fetchPatch, officiants, updateStateOfficiants],
@@ -151,9 +199,20 @@ const Officiants = () => {
   useEffect(() => {
     if (officiants) return;
 
-    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS)
-      .then(updateStateOfficiants);
+    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS).then(
+      updateStateOfficiants,
+    );
   }, [fetchGetList, officiants, updateStateOfficiants]);
+
+  useEffect(() => {
+    fetchGetList<ConfigDocument>(API_URLS.CONFIGS).then(configs => {
+      const churchMinister = configs?.find(
+        config => config.key === 'church_minister',
+      );
+
+      setChurchMinisterId(churchMinister?.value ?? null);
+    });
+  }, [fetchGetList]);
 
   return (
     <div className={styles.officiants}>
@@ -186,12 +245,10 @@ const Officiants = () => {
             isLoading ||
             isSubmitting ||
             !formValues.first_name ||
-            !formValues.last_name ||
-            modal.isOpen
+            !formValues.last_name
           }>
           Create Officiant
         </button>
-        <p className={styles.notice}>{notice}</p>
       </div>
       <div className={styles.tableHeader}>
         <p>NAME</p>
@@ -202,16 +259,23 @@ const Officiants = () => {
       </div>
       <div className={styles.list}>
         {(isLoading || !officiants) && <div>Loading...</div>}
-        {!isLoading &&
-          officiants &&
-          officiants.length === 0 && <div>No officiants found.</div>}
+        {!isLoading && officiants && officiants.length === 0 && (
+          <div>No officiants found.</div>
+        )}
         {officiants &&
-          (officiants as OfficiantWithTimestamps[]).map((officiant) => (
+          (officiants as OfficiantWithTimestamps[]).map(officiant => (
             <div className={styles.item} key={officiant.officiant_id}>
-              <p
-                className={
-                  styles.name
-                }>{`${officiant.first_name}${officiant.middle_name ? ` ${officiant.middle_name}` : ''} ${officiant.last_name}`}</p>
+              <p className={styles.name}>
+                {formatOfficiantName(officiant)}
+                {officiant.officiant_id === churchMinisterId && (
+                  <span
+                    className={styles.ministerIcon}
+                    aria-label="Church Minister"
+                    title="Church Minister">
+                    <CrossIcon />
+                  </span>
+                )}
+              </p>
               <p className={styles.shortValue}>
                 {formatDateISO(officiant.createdAt)}
               </p>
@@ -219,26 +283,142 @@ const Officiants = () => {
                 {formatDateISO(officiant.updatedAt)}
               </p>
               <p className={styles.shortValue}>
-                {officiant.is_active ? 'ACTIVE' : 'INACTIVE'}
+                <span
+                  className={`${styles.status} ${
+                    officiant.is_active ? styles.active : styles.inactive
+                  }`}>
+                  {officiant.is_active ? 'ACTIVE' : 'INACTIVE'}
+                </span>
               </p>
               <div className={styles.actions}>
                 <button
-                  onClick={() =>
-                    toggleOfficiant(officiant.officiant_id, officiant.is_active ?? false)
-                  }
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
-                  {officiant.is_active ? 'Disable' : 'Enable'}
+                  className="iconButton"
+                  onClick={() => openEditOfficiant(officiant)}
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Edit"
+                  title="Edit">
+                  <EditIcon />
                 </button>
                 <button
-                  onClick={() => confirmDeleteOfficiant(officiant)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
-                  Delete
+                  className={styles.toggleButton}
+                  onClick={() => setOfficiantToToggle(officiant)}
+                  disabled={isLoading || isSubmitting}>
+                  {officiant.is_active ? 'Deactivate' : 'Activate'}
+                </button>
+                <button
+                  className="iconButton"
+                  onClick={() => setOfficiantToDelete(officiant)}
+                  disabled={isLoading || isSubmitting}
+                  aria-label="Delete"
+                  title="Delete">
+                  <TrashIcon />
                 </button>
               </div>
             </div>
           ))}
       </div>
-      {modal.isOpen && <Modal />}
+      <ConfirmModal
+        isOpen={!!officiantToDelete}
+        onClose={() => setOfficiantToDelete(null)}
+        onConfirm={() =>
+          officiantToDelete && deleteOfficiant(officiantToDelete.officiant_id)
+        }>
+        <div className={styles.deleteModal}>
+          <p>Are you sure you want to delete officiant:</p>
+          <p>{formatOfficiantName(officiantToDelete)}</p>
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!officiantToToggle}
+        isError={isTogglingMinister}
+        onClose={() => setOfficiantToToggle(null)}
+        onConfirm={() =>
+          officiantToToggle &&
+          toggleOfficiant(
+            officiantToToggle.officiant_id,
+            officiantToToggle.is_active ?? false,
+          )
+        }>
+        {isTogglingMinister ? (
+          <div className={styles.errorModal}>
+            <p>
+              {formatOfficiantName(officiantToToggle)} is the current Church
+              Minister.
+            </p>
+            <p>Set a different Church Minister before deactivating them.</p>
+          </div>
+        ) : (
+          <div className={styles.toggleModal}>
+            <p>
+              Are you sure you want to{' '}
+              {officiantToToggle?.is_active ? 'deactivate' : 'activate'}{' '}
+              officiant:
+            </p>
+            <p>{formatOfficiantName(officiantToToggle)}</p>
+          </div>
+        )}
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!officiantToEdit}
+        isConfirmDisabled={!editValues.first_name || !editValues.last_name}
+        onClose={() => setOfficiantToEdit(null)}
+        onConfirm={async () => {
+          if (!officiantToEdit) return;
+
+          await editOfficiant(officiantToEdit.officiant_id, editValues);
+
+          if (
+            editIsMinister &&
+            officiantToEdit.officiant_id !== churchMinisterId
+          ) {
+            await updateChurchMinister(officiantToEdit.officiant_id);
+          }
+        }}>
+        <div className={styles.editModal}>
+          <p>Edit officiant name:</p>
+          <input
+            type="text"
+            onChange={e => updateEditValues('first_name', e)}
+            placeholder="First Name"
+            value={editValues.first_name}
+          />
+          <input
+            type="text"
+            onChange={e => updateEditValues('middle_name', e)}
+            placeholder="Middle Name (Optional)"
+            value={editValues.middle_name}
+          />
+          <input
+            type="text"
+            onChange={e => updateEditValues('last_name', e)}
+            placeholder="Last Name"
+            value={editValues.last_name}
+          />
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              checked={editIsMinister}
+              onChange={e => setEditIsMinister(e.target.checked)}
+              disabled={
+                !officiantToEdit?.is_active ||
+                officiantToEdit.officiant_id === churchMinisterId
+              }
+            />
+            Set as Church Minister
+          </label>
+          {officiantToEdit && !officiantToEdit.is_active && (
+            <p className={styles.hint}>
+              Officiant must be active to be set as Church Minister.
+            </p>
+          )}
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!errorMessage}
+        isError
+        onClose={() => setErrorMessage(null)}>
+        <p>{errorMessage}</p>
+      </ConfirmModal>
     </div>
   );
 };

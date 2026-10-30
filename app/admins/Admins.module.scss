@@ -10,11 +10,6 @@
   }
 }
 
-.notice {
-  margin-top: 34px;
-  min-height: 25px;
-}
-
 .tableHeader {
   display: flex;
   justify-content: center;
@@ -53,6 +48,10 @@
     font-weight: 600;
     width: 150px;
   }
+
+  .name {
+    width: 150px;
+  }
 }
 
 .name {
@@ -61,10 +60,18 @@
 
 .actions {
   display: flex;
-  justify-content: space-between;
+  gap: 17px;
 }
 
-.deleteModal {
+.editModal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
+}
+
+.deleteModal,
+.refreshModal {
   p:last-child {
     font-size: 24px;
     font-weight: 700;
