@@ -28,7 +28,8 @@ export const ConfirmModal = ({
   onConfirm,
 }: ConfirmModalProps) => {
   const handleConfirm = () => {
-    onConfirm?.();
+    if (!isError) onConfirm?.();
+
     onClose();
   };
 

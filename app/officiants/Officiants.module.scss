@@ -56,7 +56,14 @@
 }
 
 .name {
+  align-items: center;
+  display: flex;
   font-size: 18px;
+  gap: 7px;
+}
+
+.ministerIcon {
+  color: #e0b04a;
 }
 
 .status {
@@ -93,7 +100,65 @@
   text-align: left;
 }
 
-.deleteModal {
+.checkbox {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 7px;
+  margin-top: 11px;
+
+  &:has(input:disabled) {
+    cursor: default;
+  }
+
+  input {
+    appearance: none;
+    border: 2px solid var(--foreground);
+    border-radius: 4px;
+    cursor: pointer;
+    display: grid;
+    flex-shrink: 0;
+    height: 18px;
+    place-content: center;
+    width: 18px;
+
+    &::before {
+      border: solid var(--background);
+      border-width: 0 2px 2px 0;
+      content: '';
+      height: 9px;
+      transform: translateY(-1px) rotate(45deg) scale(0);
+      width: 5px;
+    }
+
+    &:checked {
+      background: var(--foreground);
+
+      &::before {
+        transform: translateY(-1px) rotate(45deg) scale(1);
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+}
+
+.errorModal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hint {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.deleteModal,
+.toggleModal {
   p:last-child {
     font-size: 24px;
     font-weight: 700;

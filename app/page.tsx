@@ -16,9 +16,6 @@ const Home = () => {
         <Link className={styles.link} href="/officiants">
           Officiants
         </Link>
-        <Link className={styles.link} href="/settings">
-          Settings
-        </Link>
         <Link className={styles.link} href="/audits">
           Audit Logs
         </Link>
