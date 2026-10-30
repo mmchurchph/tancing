@@ -7,7 +7,7 @@ import { AdminDocument } from '@mmchurchph/models';
 import { Modal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
-import { formatDateISO, formatTimeISO } from '@/lib/utils';
+import { formatDateLong, formatTimeISO } from '@/lib/utils';
 
 import styles from './Admins.module.scss';
 
@@ -131,8 +131,7 @@ const Admins = () => {
       <div className={styles.tableHeader}>
         <p>NAME</p>
         <p className={styles.smallHeader}>CODE</p>
-        <p className={styles.smallHeader}>LOGIN DATE</p>
-        <p className={styles.smallHeader}>LOGIN TIME</p>
+        <p>LAST LOGIN</p>
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
@@ -145,11 +144,10 @@ const Admins = () => {
             <div className={styles.item} key={admin.admin_id}>
               <p className={styles.name}>{admin.name}</p>
               <p className={styles.code}>{admin.password}</p>
-              <p className={styles.lastLogin}>
-                {formatDateISO(admin.last_login)}
-              </p>
-              <p className={styles.lastLogin}>
-                {formatTimeISO(admin.last_login)}
+              <p>
+                {admin.last_login
+                  ? `${formatDateLong(admin.last_login)} at ${formatTimeISO(admin.last_login)}`
+                  : '—'}
               </p>
               <div className={styles.actions}>
                 <button

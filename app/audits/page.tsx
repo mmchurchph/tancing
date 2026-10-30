@@ -6,7 +6,7 @@ import { AuditDocument } from '@mmchurchph/models';
 
 import { API_URLS } from '@/constants/api';
 import { useFetch } from '@/hooks';
-import { formatDateISO } from '@/lib/utils';
+import { formatDateISO, formatTimeISO } from '@/lib/utils';
 
 import styles from './Audits.module.scss';
 
@@ -52,10 +52,11 @@ const Audits = () => {
     <div className={styles.audits}>
       <h1>Audit Logs</h1>
       <div className={styles.tableHeader}>
-        <p>ADMIN</p>
-        <p>ACTION</p>
+        <p className={styles.shortHeader}>ADMIN</p>
+        <p className={styles.shortHeader}>ACTION</p>
         <p>TARGET</p>
         <p className={styles.shortHeader}>DATE</p>
+        <p className={styles.shortHeader}>TIME</p>
         <p>LOCATION</p>
       </div>
       <div className={styles.list}>
@@ -76,14 +77,15 @@ const Audits = () => {
             } = audit as AuditWithTimestamps;
             return (
               <div className={styles.item} key={String(_id)}>
-                <p className={styles.name}>{admin_name}</p>
-                <p>{action}</p>
+                <p className={styles.shortValue}>{admin_name}</p>
+                <p className={styles.shortValue}>{action}</p>
                 <p>
                   {target_type
-                    ? `${target_type}${target_id ? `:${target_id}` : ''}`
+                    ? `${target_type}${target_id ? ` ID: ${target_id}` : ''}`
                     : '—'}
                 </p>
                 <p className={styles.shortValue}>{formatDateISO(createdAt)}</p>
+                <p className={styles.shortValue}>{formatTimeISO(createdAt)}</p>
                 <p>{location}</p>
               </div>
             );
