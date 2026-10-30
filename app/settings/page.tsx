@@ -4,7 +4,7 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { OfficiantDocument } from '@mmchurchph/models';
 
-import { Modal } from '@/components/Modal';
+import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
@@ -15,8 +15,10 @@ import styles from './Settings.module.scss';
 
 const Settings = () => {
   const [configs, setConfigs] = useState<ConfigDocument[] | null>(null);
-  const { modal, officiants, updateStateModal, updateStateOfficiants } =
-    useData();
+  const [configToDelete, setConfigToDelete] = useState<ConfigDocument | null>(
+    null,
+  );
+  const { officiants, updateStateOfficiants } = useData();
 
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
@@ -77,23 +79,6 @@ const Settings = () => {
       }
     },
     [fetchDelete],
-  );
-
-  const confirmDeleteConfig = useCallback(
-    (config: ConfigDocument) => {
-      updateStateModal({
-        isOpen: true,
-        isError: false,
-        content: (
-          <div className={styles.deleteModal}>
-            <p>Are you sure you want to delete configuration:</p>
-            <p>{config.key}</p>
-          </div>
-        ),
-        onConfirm: () => deleteConfig(config.key),
-      });
-    },
-    [deleteConfig, updateStateModal],
   );
 
   const updateConfig = useCallback(
@@ -159,8 +144,7 @@ const Settings = () => {
             isLoading ||
             isSubmitting ||
             !formValues.key ||
-            !formValues.value ||
-            modal.isOpen
+            !formValues.value
           }>
           Create Config
         </button>
@@ -228,21 +212,28 @@ const Settings = () => {
                     isLoading ||
                     isSubmitting ||
                     !editedValue ||
-                    editedKey !== config.key ||
-                    modal.isOpen
+                    editedKey !== config.key
                   }>
                   Save
                 </button>
                 <button
-                  onClick={() => confirmDeleteConfig(config)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
+                  onClick={() => setConfigToDelete(config)}
+                  disabled={isLoading || isSubmitting}>
                   Delete
                 </button>
               </div>
             </div>
           ))}
       </div>
-      {modal.isOpen && <Modal />}
+      <ConfirmModal
+        isOpen={!!configToDelete}
+        onClose={() => setConfigToDelete(null)}
+        onConfirm={() => configToDelete && deleteConfig(configToDelete.key)}>
+        <div className={styles.deleteModal}>
+          <p>Are you sure you want to delete configuration:</p>
+          <p>{configToDelete?.key}</p>
+        </div>
+      </ConfirmModal>
     </div>
   );
 };

@@ -4,16 +4,18 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { AdminDocument } from '@mmchurchph/models';
 
-import { Modal } from '@/components/Modal';
+import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
-import { useData, useFetch } from '@/hooks';
+import { useFetch } from '@/hooks';
 import { formatDateLong, formatTimeISO } from '@/lib/utils';
 
 import styles from './Admins.module.scss';
 
 const Admins = () => {
   const [admins, setAdmins] = useState<AdminDocument[] | null>(null);
-  const { modal, updateStateModal } = useData();
+  const [adminToDelete, setAdminToDelete] = useState<AdminDocument | null>(
+    null,
+  );
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
@@ -65,23 +67,6 @@ const Admins = () => {
     [fetchDelete],
   );
 
-  const confirmDeleteAdmin = useCallback(
-    (admin: AdminDocument) => {
-      updateStateModal({
-        isOpen: true,
-        isError: false,
-        content: (
-          <div className={styles.deleteModal}>
-            <p>Are you sure you want to delete admin:</p>
-            <p>{admin.name}</p>
-          </div>
-        ),
-        onConfirm: () => deleteAdmin(admin.admin_id),
-      });
-    },
-    [deleteAdmin, updateStateModal],
-  );
-
   const refreshCode = useCallback(
     async (adminId: string) => {
       const updatedAdmin = await fetchPatch<AdminDocument>(
@@ -121,9 +106,7 @@ const Admins = () => {
         />
         <button
           onClick={createAdmin}
-          disabled={
-            isLoading || isSubmitting || name.length === 0 || modal.isOpen
-          }>
+          disabled={isLoading || isSubmitting || name.length === 0}>
           Create Admin
         </button>
         <p className={styles.notice}>{notice}</p>
@@ -152,19 +135,27 @@ const Admins = () => {
               <div className={styles.actions}>
                 <button
                   onClick={() => refreshCode(admin.admin_id)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
+                  disabled={isLoading || isSubmitting}>
                   Refresh Code
                 </button>
                 <button
-                  onClick={() => confirmDeleteAdmin(admin)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
+                  onClick={() => setAdminToDelete(admin)}
+                  disabled={isLoading || isSubmitting}>
                   Delete
                 </button>
               </div>
             </div>
           ))}
       </div>
-      {modal.isOpen && <Modal />}
+      <ConfirmModal
+        isOpen={!!adminToDelete}
+        onClose={() => setAdminToDelete(null)}
+        onConfirm={() => adminToDelete && deleteAdmin(adminToDelete.admin_id)}>
+        <div className={styles.deleteModal}>
+          <p>Are you sure you want to delete admin:</p>
+          <p>{adminToDelete?.name}</p>
+        </div>
+      </ConfirmModal>
     </div>
   );
 };

@@ -5,7 +5,7 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { OfficiantDocument } from '@mmchurchph/models';
 import { Officiant } from '@mmchurchph/types';
 
-import { Modal } from '@/components/Modal';
+import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { formatDateISO } from '@/lib/utils';
@@ -16,8 +16,7 @@ type OfficiantFormFields = Pick<Officiant, 'first_name' | 'middle_name' | 'last_
 type OfficiantWithTimestamps = OfficiantDocument & { createdAt: Date; updatedAt: Date };
 
 const Officiants = () => {
-  const { modal, officiants, updateStateModal, updateStateOfficiants } =
-    useData();
+  const { officiants, updateStateOfficiants } = useData();
   const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
@@ -30,6 +29,8 @@ const Officiants = () => {
   });
 
   const [notice, setNotice] = useState<string>('');
+  const [officiantToDelete, setOfficiantToDelete] =
+    useState<OfficiantDocument | null>(null);
 
   const updateFormValues = useCallback(
     (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
@@ -93,25 +94,6 @@ const Officiants = () => {
       }
     },
     [fetchDelete, officiants, updateStateOfficiants],
-  );
-
-  const confirmDeleteOfficiant = useCallback(
-    (officiant: OfficiantDocument) => {
-      updateStateModal({
-        isOpen: true,
-        isError: false,
-        content: (
-          <div className={styles.deleteModal}>
-            <p>Are you sure you want to delete officiant:</p>
-            <p>
-              {officiant.first_name} {officiant.last_name}
-            </p>
-          </div>
-        ),
-        onConfirm: () => deleteOfficiant(officiant.officiant_id),
-      });
-    },
-    [deleteOfficiant, updateStateModal],
   );
 
   const toggleOfficiant = useCallback(
@@ -186,8 +168,7 @@ const Officiants = () => {
             isLoading ||
             isSubmitting ||
             !formValues.first_name ||
-            !formValues.last_name ||
-            modal.isOpen
+            !formValues.last_name
           }>
           Create Officiant
         </button>
@@ -226,19 +207,31 @@ const Officiants = () => {
                   onClick={() =>
                     toggleOfficiant(officiant.officiant_id, officiant.is_active ?? false)
                   }
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
+                  disabled={isLoading || isSubmitting}>
                   {officiant.is_active ? 'Disable' : 'Enable'}
                 </button>
                 <button
-                  onClick={() => confirmDeleteOfficiant(officiant)}
-                  disabled={isLoading || isSubmitting || modal.isOpen}>
+                  onClick={() => setOfficiantToDelete(officiant)}
+                  disabled={isLoading || isSubmitting}>
                   Delete
                 </button>
               </div>
             </div>
           ))}
       </div>
-      {modal.isOpen && <Modal />}
+      <ConfirmModal
+        isOpen={!!officiantToDelete}
+        onClose={() => setOfficiantToDelete(null)}
+        onConfirm={() =>
+          officiantToDelete && deleteOfficiant(officiantToDelete.officiant_id)
+        }>
+        <div className={styles.deleteModal}>
+          <p>Are you sure you want to delete officiant:</p>
+          <p>
+            {officiantToDelete?.first_name} {officiantToDelete?.last_name}
+          </p>
+        </div>
+      </ConfirmModal>
     </div>
   );
 };
