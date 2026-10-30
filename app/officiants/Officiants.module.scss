@@ -12,11 +12,6 @@
   }
 }
 
-.notice {
-  margin-top: 34px;
-  min-height: 25px;
-}
-
 .tableHeader {
   display: flex;
   justify-content: center;
@@ -91,6 +86,10 @@
 .actions {
   display: flex;
   gap: 17px;
+}
+
+.toggleButton {
+  min-width: 112px;
 }
 
 .editModal {

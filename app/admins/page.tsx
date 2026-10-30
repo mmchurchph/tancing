@@ -28,10 +28,9 @@ const Admins = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [name, setName] = useState<string>('');
-  const [notice, setNotice] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const updateName = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    setNotice('');
     setName(e.target.value);
   }, []);
 
@@ -44,9 +43,8 @@ const Admins = () => {
 
     if (newAdmin) {
       setAdmins(prev => (prev ? [...prev, newAdmin] : [newAdmin]));
-      setNotice(`${newAdmin.name} has been added as an admin!`);
     } else {
-      setNotice('Failed to create admin. Please try again later.');
+      setErrorMessage('Failed to create admin. Please try again later.');
     }
 
     setName('');
@@ -65,9 +63,8 @@ const Admins = () => {
             prev?.filter(admin => admin.admin_id !== deletedAdmin.admin_id) ??
             null,
         );
-        setNotice(`Admin ${deletedAdmin.name} has been deleted!`);
       } else {
-        setNotice('Failed to delete admin. Please try again later.');
+        setErrorMessage('Failed to delete admin. Please try again later.');
       }
     },
     [fetchDelete],
@@ -92,9 +89,8 @@ const Admins = () => {
               admin.admin_id === updatedAdmin.admin_id ? updatedAdmin : admin,
             ) ?? null,
         );
-        setNotice(`Admin ${updatedAdmin.name} has been updated!`);
       } else {
-        setNotice('Failed to update admin. Please try again later.');
+        setErrorMessage('Failed to update admin. Please try again later.');
       }
     },
     [fetchPatch],
@@ -114,9 +110,8 @@ const Admins = () => {
               admin.admin_id === updatedAdmin.admin_id ? updatedAdmin : admin,
             ) ?? null,
         );
-        setNotice(`Admin ${updatedAdmin.name} has been assigned a new code!`);
       } else {
-        setNotice('Failed to refresh code. Please try again later.');
+        setErrorMessage('Failed to refresh code. Please try again later.');
       }
     },
     [fetchPatch],
@@ -142,7 +137,6 @@ const Admins = () => {
           disabled={isLoading || isSubmitting || name.length === 0}>
           Create Admin
         </button>
-        <p className={styles.notice}>{notice}</p>
       </div>
       <div className={styles.tableHeader}>
         <p className={styles.smallHeader}>NAME</p>
@@ -227,6 +221,12 @@ const Admins = () => {
             value={editName}
           />
         </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!errorMessage}
+        isError
+        onClose={() => setErrorMessage(null)}>
+        <p>{errorMessage}</p>
       </ConfirmModal>
     </div>
   );

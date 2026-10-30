@@ -10,11 +10,6 @@
   }
 }
 
-.notice {
-  margin-top: 34px;
-  min-height: 25px;
-}
-
 .tableHeader {
   display: flex;
   justify-content: center;
@@ -65,7 +60,7 @@
 
 .actions {
   display: flex;
-  justify-content: space-between;
+  gap: 17px;
 }
 
 .editModal {

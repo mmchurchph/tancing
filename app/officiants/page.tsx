@@ -9,7 +9,7 @@ import { CrossIcon, EditIcon, TrashIcon } from '@/components/Icons';
 import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
-import { formatDateISO } from '@/lib/utils';
+import { formatDateISO, formatOfficiantName } from '@/lib/utils';
 import { ConfigDocument } from '@/types/config';
 
 import styles from './Officiants.module.scss';
@@ -37,7 +37,7 @@ const Officiants = () => {
     last_name: '',
   });
 
-  const [notice, setNotice] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [officiantToDelete, setOfficiantToDelete] =
     useState<OfficiantDocument | null>(null);
   const [officiantToEdit, setOfficiantToEdit] =
@@ -76,14 +76,8 @@ const Officiants = () => {
         : [newOfficiant];
 
       updateStateOfficiants(updatedOfficiants);
-
-      setNotice(
-        `${newOfficiant.first_name}${
-          newOfficiant.middle_name ? ` ${newOfficiant.middle_name}` : ''
-        } ${newOfficiant.last_name} has been added as an officiant!`,
-      );
     } else {
-      setNotice('Failed to create officiant. Please try again later.');
+      setErrorMessage('Failed to create officiant. Please try again later.');
     }
 
     setFormValues({ first_name: '', middle_name: '', last_name: '' });
@@ -104,16 +98,8 @@ const Officiants = () => {
         );
 
         updateStateOfficiants(newOfficiants);
-
-        setNotice(
-          `Officiant ${deletedOfficiant.first_name}${
-            deletedOfficiant.middle_name
-              ? ` ${deletedOfficiant.middle_name}`
-              : ''
-          } ${deletedOfficiant.last_name} has been deleted!`,
-        );
       } else {
-        setNotice('Failed to delete officiant. Please try again later.');
+        setErrorMessage('Failed to delete officiant. Please try again later.');
       }
     },
     [fetchDelete, officiants, updateStateOfficiants],
@@ -151,7 +137,9 @@ const Officiants = () => {
           });
 
       if (!updatedConfig) {
-        setNotice('Failed to set church minister. Please try again later.');
+        setErrorMessage(
+          'Failed to set church minister. Please try again later.',
+        );
         return;
       }
 
@@ -177,16 +165,8 @@ const Officiants = () => {
         );
 
         updateStateOfficiants(newOfficiants);
-
-        setNotice(
-          `Officiant ${updatedOfficiant.first_name}${
-            updatedOfficiant.middle_name
-              ? ` ${updatedOfficiant.middle_name}`
-              : ''
-          } ${updatedOfficiant.last_name} has been updated!`,
-        );
       } else {
-        setNotice('Failed to update officiant. Please try again later.');
+        setErrorMessage('Failed to update officiant. Please try again later.');
       }
     },
     [fetchPatch, officiants, updateStateOfficiants],
@@ -209,18 +189,8 @@ const Officiants = () => {
         );
 
         updateStateOfficiants(newOfficiants);
-
-        setNotice(
-          `Officiant ${updatedOfficiant.first_name}${
-            updatedOfficiant.middle_name
-              ? ` ${updatedOfficiant.middle_name}`
-              : ''
-          } ${updatedOfficiant.last_name} has been ${
-            updatedOfficiant.is_active ? 'activated' : 'deactivated'
-          }!`,
-        );
       } else {
-        setNotice('Failed to update officiant. Please try again later.');
+        setErrorMessage('Failed to update officiant. Please try again later.');
       }
     },
     [fetchPatch, officiants, updateStateOfficiants],
@@ -279,7 +249,6 @@ const Officiants = () => {
           }>
           Create Officiant
         </button>
-        <p className={styles.notice}>{notice}</p>
       </div>
       <div className={styles.tableHeader}>
         <p>NAME</p>
@@ -297,7 +266,7 @@ const Officiants = () => {
           (officiants as OfficiantWithTimestamps[]).map(officiant => (
             <div className={styles.item} key={officiant.officiant_id}>
               <p className={styles.name}>
-                {`${officiant.first_name}${officiant.middle_name ? ` ${officiant.middle_name}` : ''} ${officiant.last_name}`}
+                {formatOfficiantName(officiant)}
                 {officiant.officiant_id === churchMinisterId && (
                   <span
                     className={styles.ministerIcon}
@@ -331,9 +300,10 @@ const Officiants = () => {
                   <EditIcon />
                 </button>
                 <button
+                  className={styles.toggleButton}
                   onClick={() => setOfficiantToToggle(officiant)}
                   disabled={isLoading || isSubmitting}>
-                  {officiant.is_active ? 'Disable' : 'Enable'}
+                  {officiant.is_active ? 'Deactivate' : 'Activate'}
                 </button>
                 <button
                   className="iconButton"
@@ -355,9 +325,7 @@ const Officiants = () => {
         }>
         <div className={styles.deleteModal}>
           <p>Are you sure you want to delete officiant:</p>
-          <p>
-            {officiantToDelete?.first_name} {officiantToDelete?.last_name}
-          </p>
+          <p>{formatOfficiantName(officiantToDelete)}</p>
         </div>
       </ConfirmModal>
       <ConfirmModal
@@ -374,20 +342,19 @@ const Officiants = () => {
         {isTogglingMinister ? (
           <div className={styles.errorModal}>
             <p>
-              {officiantToToggle?.first_name} {officiantToToggle?.last_name} is
-              the current Church Minister.
+              {formatOfficiantName(officiantToToggle)} is the current Church
+              Minister.
             </p>
-            <p>Set a different Church Minister before disabling them.</p>
+            <p>Set a different Church Minister before deactivating them.</p>
           </div>
         ) : (
           <div className={styles.toggleModal}>
             <p>
               Are you sure you want to{' '}
-              {officiantToToggle?.is_active ? 'disable' : 'enable'} officiant:
+              {officiantToToggle?.is_active ? 'deactivate' : 'activate'}{' '}
+              officiant:
             </p>
-            <p>
-              {officiantToToggle?.first_name} {officiantToToggle?.last_name}
-            </p>
+            <p>{formatOfficiantName(officiantToToggle)}</p>
           </div>
         )}
       </ConfirmModal>
@@ -445,6 +412,12 @@ const Officiants = () => {
             </p>
           )}
         </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!errorMessage}
+        isError
+        onClose={() => setErrorMessage(null)}>
+        <p>{errorMessage}</p>
       </ConfirmModal>
     </div>
   );

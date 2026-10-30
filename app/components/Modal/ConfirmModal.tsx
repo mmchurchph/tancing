@@ -6,6 +6,8 @@ import { Modal } from './Modal';
 import { ModalBody } from './ModalBody';
 import { ModalFooter } from './ModalFooter';
 
+import styles from './Modal.module.scss';
+
 interface ConfirmModalProps {
   cancelLabel?: string;
   children: ReactNode;
@@ -36,7 +38,7 @@ export const ConfirmModal = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalBody>{children}</ModalBody>
-      <ModalFooter>
+      <ModalFooter className={isError ? styles.footerCentered : undefined}>
         {!isError && (
           <button type="button" onClick={onClose}>
             {cancelLabel}
