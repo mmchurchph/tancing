@@ -499,15 +499,15 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@mmchurchph/models@^0.4.0":
-  version "0.4.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.4.0/1761aeb3c7a8c65fc527128701d56280791a8627#1761aeb3c7a8c65fc527128701d56280791a8627"
-  integrity sha512-10ZSdngFKtbpwSPMruDv1tFl2VZfPgEqKDXXUbDjJ8wT/Z/s3BFafWYeLTNv4GBREryKNN57suUNRgPVVhw8nw==
+"@mmchurchph/models@^0.7.0":
+  version "0.7.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.7.0/6bf21b958260186de401ac3c5201fe89035d0a8e#6bf21b958260186de401ac3c5201fe89035d0a8e"
+  integrity sha512-b52SnPuntLj6naxZ9sEKQHeeM/kkpAA6xkqZBAsYaF+Bui9g5f5XStWUW3lSowyMIyWxUr42uc0K0W2Bneh4GA==
 
-"@mmchurchph/types@^0.4.0":
-  version "0.4.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/types/0.4.0/7680ae87497c27d27137db4b83044131c90267f8#7680ae87497c27d27137db4b83044131c90267f8"
-  integrity sha512-uGV0AccMwd2ZQBKmvSXxhpy3dKwwR8N2hYA8eCJ8E8HrcRk+O6z6yf3EnPKTadLlZiF2xawI93SFRAXjzB/GIQ==
+"@mmchurchph/types@^0.7.0":
+  version "0.7.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/types/0.7.0/ad334ec5ab6def12c1c6b3a93b5100759233a76a#ad334ec5ab6def12c1c6b3a93b5100759233a76a"
+  integrity sha512-G5nZhRfdlmzvWfQks4rZSGGS6vyM5MD0k1vknlT9alCnV0nqWW8cGgx/ayMPcN378jubETmFP4oENjddvX5ToA==
 
 "@mongodb-js/saslprep@^1.5.0":
   version "1.6.1"
