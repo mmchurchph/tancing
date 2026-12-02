@@ -1,11 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import {
-  AuditAction,
-  AuditTargetType,
-  formatPersonName,
-  pickPersonName,
-} from '@mmchurchph/core';
+import { AuditAction, officiantAudit, pickPersonName } from '@mmchurchph/core';
 
 import {
   deleteOfficiant,
@@ -58,12 +53,10 @@ export const DELETE = withApiAuth(
 
       const { officiant } = result;
 
-      await logAudit(request, {
-        action: AuditAction.OfficiantDeleted,
-        target_type: AuditTargetType.Officiant,
-        target_id: officiant.officiant_id,
-        details: { name: formatPersonName(officiant) },
-      });
+      await logAudit(
+        request,
+        officiantAudit(AuditAction.OfficiantDeleted, officiant),
+      );
 
       return NextResponse.json(officiant);
     } catch (error) {
@@ -99,12 +92,10 @@ export const PATCH = withApiAuth(
           );
         }
 
-        await logAudit(request, {
-          action: AuditAction.ChurchMinisterChanged,
-          target_type: AuditTargetType.Officiant,
-          target_id: result.officiant.officiant_id,
-          details: { name: formatPersonName(result.officiant) },
-        });
+        await logAudit(
+          request,
+          officiantAudit(AuditAction.ChurchMinisterChanged, result.officiant),
+        );
 
         return NextResponse.json(result.officiant);
       }
@@ -139,15 +130,14 @@ export const PATCH = withApiAuth(
           : AuditAction.OfficiantDeactivated
         : AuditAction.OfficiantUpdated;
 
-      await logAudit(request, {
-        action,
-        target_type: AuditTargetType.Officiant,
-        target_id: updatedOfficiant.officiant_id,
-        details: {
-          name: formatPersonName(updatedOfficiant),
-          ...(isToggle && { is_active: updatedOfficiant.is_active }),
-        },
-      });
+      await logAudit(
+        request,
+        officiantAudit(
+          action,
+          updatedOfficiant,
+          isToggle ? { is_active: updatedOfficiant.is_active } : undefined,
+        ),
+      );
 
       return NextResponse.json(updatedOfficiant);
     } catch (error) {

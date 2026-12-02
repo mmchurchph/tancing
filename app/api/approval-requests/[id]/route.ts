@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 
 import {
+  approvalRequestAudit,
   ApprovalRequestStatus,
   AuditAction,
-  AuditTargetType,
 } from '@mmchurchph/core';
 
 import {
@@ -69,16 +69,7 @@ export const PATCH = withApiAuth(
 
       await logAudit(
         request,
-        {
-          action,
-          target_type: AuditTargetType.Request,
-          target_id: approvalRequest.request_id,
-          details: {
-            action: approvalRequest.action,
-            target_type: approvalRequest.target_type,
-            target_id: approvalRequest.target_id,
-          },
-        },
+        approvalRequestAudit(action, approvalRequest),
         ...(targetAudit ? [targetAudit] : []),
       );
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { AuditAction, AuditTargetType } from '@mmchurchph/core';
+import { adminAudit, AuditAction } from '@mmchurchph/core';
 
 import { deleteAdmin, resetAdminCode, updateAdmin } from '@mmchurchph/services';
 
@@ -28,12 +28,10 @@ export const DELETE = withApiAuth(
         return errorResponse('This admin no longer exists.', 404);
       }
 
-      await logAudit(request, {
-        action: AuditAction.AdminDeleted,
-        target_type: AuditTargetType.Admin,
-        target_id: deletedAdmin.admin_id,
-        details: { name: deletedAdmin.name },
-      });
+      await logAudit(
+        request,
+        adminAudit(AuditAction.AdminDeleted, deletedAdmin),
+      );
 
       return NextResponse.json(deletedAdmin);
     } catch (error) {
@@ -61,12 +59,10 @@ export const PATCH = withApiAuth(
           return errorResponse('This admin no longer exists.', 404);
         }
 
-        await logAudit(request, {
-          action: AuditAction.AdminCodeReset,
-          target_type: AuditTargetType.Admin,
-          target_id: result.admin.admin_id,
-          details: { name: result.admin.name },
-        });
+        await logAudit(
+          request,
+          adminAudit(AuditAction.AdminCodeReset, result.admin),
+        );
 
         return NextResponse.json(result);
       }
@@ -78,12 +74,10 @@ export const PATCH = withApiAuth(
         return errorResponse('This admin no longer exists.', 404);
       }
 
-      await logAudit(request, {
-        action: AuditAction.AdminUpdated,
-        target_type: AuditTargetType.Admin,
-        target_id: updatedAdmin.admin_id,
-        details: { name: updatedAdmin.name },
-      });
+      await logAudit(
+        request,
+        adminAudit(AuditAction.AdminUpdated, updatedAdmin),
+      );
 
       return NextResponse.json(updatedAdmin);
     } catch (error) {
