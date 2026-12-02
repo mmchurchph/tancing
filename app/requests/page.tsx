@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { ApprovalRequest, ApprovalRequestStatus } from '@mmchurchph/types';
+import {
+  ApprovalRequest,
+  ApprovalRequestStatus,
+  ApprovalRequestWithTarget,
+  formatManilaDateISO,
+} from '@mmchurchph/core';
 
-import { ConfirmModal } from '@/components/Modal';
+import { ConfirmModal, ErrorModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useFetch } from '@/hooks';
-import { formatDateISO } from '@/lib/utils';
-import { ApprovalRequestWithTarget } from '@/types/approvalRequest';
 
 import styles from './Requests.module.scss';
 
@@ -21,11 +24,14 @@ const formatTarget = ({ target }: ApprovalRequestWithTarget) => {
   if (!target) return 'Not found';
 
   const { member_name, record_type, registry_number } = target;
-  const member = `${member_name} (${registry_number})`;
+  const member = registry_number
+    ? `${member_name} (${registry_number})`
+    : member_name;
 
   return record_type ? `${record_type} Record: ${member}` : member;
 };
 
+/** Lists pending approval requests for review. */
 const Requests = () => {
   const [requests, setRequests] = useState<ApprovalRequestWithTarget[] | null>(
     null,
@@ -35,24 +41,30 @@ const Requests = () => {
   const [requestToReject, setRequestToReject] =
     useState<ApprovalRequestWithTarget | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const { fetchGetList, fetchPatch, isLoading } = useFetch();
+  const { fetchGet, fetchPatch, isLoading } = useFetch();
 
   const fetchRequests = useCallback(
     () =>
-      fetchGetList<ApprovalRequestWithTarget>(API_URLS.APPROVAL_REQUESTS).then(
-        setRequests,
+      fetchGet<ApprovalRequestWithTarget[]>(API_URLS.APPROVAL_REQUESTS).then(
+        result => {
+          if (!result.ok) {
+            setErrorMessage(`Failed to load requests. ${result.error}`);
+          }
+
+          setRequests(result.ok ? result.data : []);
+        },
       ),
-    [fetchGetList],
+    [fetchGet],
   );
 
   const reviewRequest = useCallback(
     async (request_id: string, status: ReviewStatus) => {
-      const reviewedRequest = await fetchPatch<ApprovalRequest>(
+      const result = await fetchPatch<ApprovalRequest>(
         `${API_URLS.APPROVAL_REQUESTS}/${request_id}`,
         { status },
       );
 
-      if (reviewedRequest) {
+      if (result.ok) {
         setRequests(
           prev =>
             prev?.filter(request => request.request_id !== request_id) ?? null,
@@ -60,11 +72,10 @@ const Requests = () => {
         return;
       }
 
-      const verb = status === ApprovalRequestStatus.Approved ? 'approve' : 'reject';
+      const verb =
+        status === ApprovalRequestStatus.Approved ? 'approve' : 'reject';
 
-      setErrorMessage(
-        `Failed to ${verb} request. It may have been cancelled, or its target may no longer exist.`,
-      );
+      setErrorMessage(`Failed to ${verb} request. ${result.error}`);
       fetchRequests();
     },
     [fetchPatch, fetchRequests],
@@ -98,7 +109,7 @@ const Requests = () => {
               <p>{formatTarget(request)}</p>
               <p>{request.reason}</p>
               <p className={styles.shortValue}>
-                {formatDateISO(request.createdAt)}
+                {formatManilaDateISO(request.createdAt) ?? '—'}
               </p>
               <div className={styles.actions}>
                 <button
@@ -127,7 +138,10 @@ const Requests = () => {
           )
         }>
         <div className={styles.reviewModal}>
-          <p>Are you sure you want to approve this {requestToApprove?.action} request:</p>
+          <p>
+            Are you sure you want to approve this {requestToApprove?.action}{' '}
+            request:
+          </p>
           <p>{requestToApprove && formatTarget(requestToApprove)}</p>
         </div>
       </ConfirmModal>
@@ -143,16 +157,17 @@ const Requests = () => {
           )
         }>
         <div className={styles.reviewModal}>
-          <p>Are you sure you want to reject this {requestToReject?.action} request:</p>
+          <p>
+            Are you sure you want to reject this {requestToReject?.action}{' '}
+            request:
+          </p>
           <p>{requestToReject && formatTarget(requestToReject)}</p>
         </div>
       </ConfirmModal>
-      <ConfirmModal
-        isOpen={!!errorMessage}
-        isError
-        onClose={() => setErrorMessage(null)}>
-        <p>{errorMessage}</p>
-      </ConfirmModal>
+      <ErrorModal
+        message={errorMessage}
+        onClose={() => setErrorMessage(null)}
+      />
     </div>
   );
 };
