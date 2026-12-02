@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server';
 import {
   AuditAction,
   AuditTargetType,
-  formatOfficiantName,
+  formatPersonName,
+  pickPersonName,
 } from '@mmchurchph/core';
 
 import {
@@ -61,7 +62,7 @@ export const DELETE = withApiAuth(
         action: AuditAction.OfficiantDeleted,
         target_type: AuditTargetType.Officiant,
         target_id: officiant.officiant_id,
-        details: { name: formatOfficiantName(officiant) },
+        details: { name: formatPersonName(officiant) },
       });
 
       return NextResponse.json(officiant);
@@ -98,6 +99,13 @@ export const PATCH = withApiAuth(
           );
         }
 
+        await logAudit(request, {
+          action: AuditAction.ChurchMinisterChanged,
+          target_type: AuditTargetType.Officiant,
+          target_id: result.officiant.officiant_id,
+          details: { name: formatPersonName(result.officiant) },
+        });
+
         return NextResponse.json(result.officiant);
       }
 
@@ -118,11 +126,7 @@ export const PATCH = withApiAuth(
         updatedOfficiant =
           result.status === 'updated' ? result.officiant : null;
       } else {
-        updatedOfficiant = await updateOfficiant(id, {
-          first_name: payload?.first_name,
-          middle_name: payload?.middle_name,
-          last_name: payload?.last_name,
-        });
+        updatedOfficiant = await updateOfficiant(id, pickPersonName(payload));
       }
 
       if (!updatedOfficiant) {
@@ -140,7 +144,7 @@ export const PATCH = withApiAuth(
         target_type: AuditTargetType.Officiant,
         target_id: updatedOfficiant.officiant_id,
         details: {
-          name: formatOfficiantName(updatedOfficiant),
+          name: formatPersonName(updatedOfficiant),
           ...(isToggle && { is_active: updatedOfficiant.is_active }),
         },
       });

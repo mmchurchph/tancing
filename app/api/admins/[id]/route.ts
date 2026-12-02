@@ -61,6 +61,13 @@ export const PATCH = withApiAuth(
           return errorResponse('This admin no longer exists.', 404);
         }
 
+        await logAudit(request, {
+          action: AuditAction.AdminCodeReset,
+          target_type: AuditTargetType.Admin,
+          target_id: result.admin.admin_id,
+          details: { name: result.admin.name },
+        });
+
         return NextResponse.json(result);
       }
 
@@ -70,6 +77,13 @@ export const PATCH = withApiAuth(
       if (!updatedAdmin) {
         return errorResponse('This admin no longer exists.', 404);
       }
+
+      await logAudit(request, {
+        action: AuditAction.AdminUpdated,
+        target_type: AuditTargetType.Admin,
+        target_id: updatedAdmin.admin_id,
+        details: { name: updatedAdmin.name },
+      });
 
       return NextResponse.json(updatedAdmin);
     } catch (error) {
