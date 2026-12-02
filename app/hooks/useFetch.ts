@@ -33,11 +33,13 @@ const jsonInit = (method: string, payload: unknown): RequestInit => ({
  * {@link FetchResult} instead of throwing.
  */
 export const useFetch = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  // A count, not a flag: pages send several requests at once, and isLoading
+  // should stay true until the last one finishes
+  const [loadingCount, setLoadingCount] = useState(0);
 
   const request = useCallback(
     async <T>(url: string, init?: RequestInit): Promise<FetchResult<T>> => {
-      setIsLoading(true);
+      setLoadingCount(count => count + 1);
 
       try {
         const response = await fetch(url, init);
@@ -50,7 +52,7 @@ export const useFetch = () => {
       } catch {
         return { ok: false, error: GENERIC_ERROR };
       } finally {
-        setIsLoading(false);
+        setLoadingCount(count => count - 1);
       }
     },
     [],
@@ -76,7 +78,7 @@ export const useFetch = () => {
   );
 
   return {
-    isLoading,
+    isLoading: loadingCount > 0,
     fetchDelete,
     fetchGet,
     fetchPatch,
