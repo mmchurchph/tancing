@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { AuditAction, AuditTargetType } from '@mmchurchph/core';
+import { adminAudit, AuditAction } from '@mmchurchph/core';
 import { createAdmin, getAdmins } from '@mmchurchph/services';
 
 import { connectDatabase } from '@/lib/database';
@@ -29,12 +29,7 @@ export const POST = withApiAuth(async (request: Request) => {
     const { payload } = await request.json();
     const { admin, code } = await createAdmin({ name: payload?.name });
 
-    await logAudit(request, {
-      action: AuditAction.AdminCreated,
-      target_type: AuditTargetType.Admin,
-      target_id: admin.admin_id,
-      details: { name: admin.name },
-    });
+    await logAudit(request, adminAudit(AuditAction.AdminCreated, admin));
 
     return NextResponse.json({ admin, code }, { status: 201 });
   } catch (error) {

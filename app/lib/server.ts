@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { auth, currentUser } from '@clerk/nextjs/server';
-import mongoose from 'mongoose';
 
 import { TargetAudit } from '@mmchurchph/core';
 
@@ -9,6 +8,7 @@ import {
   AuditActor,
   createAudits,
   getRequestLocation,
+  isValidationError,
 } from '@mmchurchph/services';
 
 /** The second argument Next.js passes to a dynamic `[id]` route handler. */
@@ -30,7 +30,7 @@ export const errorResponse = (message: string, status: number) =>
  */
 export const handleRouteError = (error: unknown) => {
   // Mongoose's messages name schema paths, so they're replaced, not shown
-  if (error instanceof mongoose.Error.ValidationError) {
+  if (isValidationError(error)) {
     return errorResponse(
       'Some details are missing or invalid. Check them and try again.',
       400,

@@ -1,11 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import {
-  AuditAction,
-  AuditTargetType,
-  formatPersonName,
-  pickPersonName,
-} from '@mmchurchph/core';
+import { AuditAction, officiantAudit, pickPersonName } from '@mmchurchph/core';
 
 import { createOfficiant, getOfficiants } from '@mmchurchph/services';
 
@@ -32,12 +27,10 @@ export const POST = withApiAuth(async (request: Request) => {
     const { payload } = await request.json();
     const officiant = await createOfficiant(pickPersonName(payload));
 
-    await logAudit(request, {
-      action: AuditAction.OfficiantCreated,
-      target_type: AuditTargetType.Officiant,
-      target_id: officiant.officiant_id,
-      details: { name: formatPersonName(officiant) },
-    });
+    await logAudit(
+      request,
+      officiantAudit(AuditAction.OfficiantCreated, officiant),
+    );
 
     return NextResponse.json(officiant, { status: 201 });
   } catch (error) {
