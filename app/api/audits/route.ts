@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parsePageParams } from '@mmchurchph/core';
 import { getAudits } from '@mmchurchph/services';
 
 import { connectDatabase } from '@/lib/database';
 import { handleRouteError, withApiAuth } from '@/lib/server';
+
+const MAX_PAGE_SIZE = 100;
 
 /** Lists one page of audits, newest first. */
 export const GET = withApiAuth(async (req: NextRequest) => {
   try {
     await connectDatabase();
     const { searchParams } = new URL(req.url);
-    const limit = Number(searchParams.get('limit') ?? 20);
-    const skip = Number(searchParams.get('skip') ?? 0);
-    const audits = await getAudits({ limit, skip });
+    const audits = await getAudits(
+      parsePageParams(searchParams, MAX_PAGE_SIZE),
+    );
 
     return NextResponse.json(audits);
   } catch (error) {

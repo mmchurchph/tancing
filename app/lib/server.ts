@@ -4,7 +4,12 @@ import { auth, currentUser } from '@clerk/nextjs/server';
 import mongoose from 'mongoose';
 
 import { TargetAudit } from '@mmchurchph/core';
-import { AuditActor, createAudit } from '@mmchurchph/services';
+
+import {
+  AuditActor,
+  createAudits,
+  getRequestLocation,
+} from '@mmchurchph/services';
 
 /** The second argument Next.js passes to a dynamic `[id]` route handler. */
 export interface RouteContext {
@@ -51,15 +56,6 @@ const getAuditActor = async (): Promise<AuditActor> => {
   };
 };
 
-// Where a request came from, as "City, Region, Country", from the headers
-// Vercel adds
-const getRequestLocation = (request: Request): string => {
-  const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
-  const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
-  const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
-  return `${city}, ${region}, ${country}`;
-};
-
 /**
  * Records audits for the signed-in Clerk user, in order. A failed audit is
  * logged rather than thrown, so it never fails the request, and the others
@@ -78,24 +74,7 @@ export const logAudit = async (
     return;
   }
 
-  const location = getRequestLocation(request);
-
-  for (const { action, ...target } of audits) {
-    try {
-      await createAudit(actor, action, location, target);
-    } catch (error) {
-      // Identifiers only: details can hold names, which stay out of logs
-      console.error(
-        'Failed to create audit',
-        {
-          action,
-          target_type: target.target_type,
-          target_id: target.target_id,
-        },
-        error,
-      );
-    }
-  }
+  await createAudits(actor, getRequestLocation(request.headers), audits);
 };
 
 /**

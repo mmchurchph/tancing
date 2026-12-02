@@ -4,7 +4,8 @@ import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   formatManilaDateISO,
-  formatOfficiantName,
+  formatPersonName,
+  NameSuffix,
   Officiant,
 } from '@mmchurchph/core';
 
@@ -15,10 +16,31 @@ import { useFetch } from '@/hooks';
 
 import styles from './Officiants.module.scss';
 
-type OfficiantFormFields = Pick<
-  Officiant,
-  'first_name' | 'middle_name' | 'last_name'
+type FormChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement>;
+
+// Form values are strings; an empty middle name or suffix is left out
+type OfficiantFormFields = Record<
+  'first_name' | 'middle_name' | 'last_name' | 'suffix',
+  string
 >;
+
+const EMPTY_FORM: OfficiantFormFields = {
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  suffix: '',
+};
+
+const SUFFIX_OPTIONS = [
+  <option key="" value="">
+    No Suffix
+  </option>,
+  ...Object.values(NameSuffix).map(suffix => (
+    <option key={suffix} value={suffix}>
+      {suffix}
+    </option>
+  )),
+];
 
 // A state update that swaps the updated officiant into the list
 const replaceOfficiant =
@@ -35,11 +57,7 @@ const Officiants = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [formValues, setFormValues] = useState<OfficiantFormFields>({
-    first_name: '',
-    middle_name: '',
-    last_name: '',
-  });
+  const [formValues, setFormValues] = useState<OfficiantFormFields>(EMPTY_FORM);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [officiantToDelete, setOfficiantToDelete] = useState<Officiant | null>(
@@ -48,11 +66,7 @@ const Officiants = () => {
   const [officiantToEdit, setOfficiantToEdit] = useState<Officiant | null>(
     null,
   );
-  const [editValues, setEditValues] = useState<OfficiantFormFields>({
-    first_name: '',
-    middle_name: '',
-    last_name: '',
-  });
+  const [editValues, setEditValues] = useState<OfficiantFormFields>(EMPTY_FORM);
   const [editIsMinister, setEditIsMinister] = useState(false);
   const [officiantToToggle, setOfficiantToToggle] = useState<Officiant | null>(
     null,
@@ -62,11 +76,9 @@ const Officiants = () => {
     () =>
       officiants
         ? [...officiants].sort((a, b) =>
-            formatOfficiantName(a).localeCompare(
-              formatOfficiantName(b),
-              undefined,
-              { sensitivity: 'base' },
-            ),
+            formatPersonName(a).localeCompare(formatPersonName(b), undefined, {
+              sensitivity: 'base',
+            }),
           )
         : null,
     [officiants],
@@ -84,7 +96,7 @@ const Officiants = () => {
     officiantToToggle.officiant_id === churchMinisterId;
 
   const updateFormValues = useCallback(
-    (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
+    (type: keyof OfficiantFormFields, e: FormChangeEvent) => {
       setFormValues(prev => ({ ...prev, [type]: e.target.value }));
     },
     [],
@@ -104,7 +116,7 @@ const Officiants = () => {
       setErrorMessage(`Failed to create officiant. ${result.error}`);
     }
 
-    setFormValues({ first_name: '', middle_name: '', last_name: '' });
+    setFormValues(EMPTY_FORM);
     setIsSubmitting(false);
   }, [fetchPost, formValues]);
 
@@ -130,7 +142,7 @@ const Officiants = () => {
   );
 
   const updateEditValues = useCallback(
-    (type: keyof OfficiantFormFields, e: ChangeEvent<HTMLInputElement>) => {
+    (type: keyof OfficiantFormFields, e: FormChangeEvent) => {
       setEditValues(prev => ({ ...prev, [type]: e.target.value }));
     },
     [],
@@ -142,6 +154,7 @@ const Officiants = () => {
         first_name: officiant.first_name,
         middle_name: officiant.middle_name ?? '',
         last_name: officiant.last_name,
+        suffix: officiant.suffix ?? '',
       });
       setEditIsMinister(officiant.officiant_id === churchMinisterId);
       setOfficiantToEdit(officiant);
@@ -171,7 +184,7 @@ const Officiants = () => {
 
   const editOfficiant = useCallback(
     async (officiant_id: string, values: OfficiantFormFields) => {
-      const result = await fetchPatch<Officiant>(
+      const result = await fetchPatch<Officiant, OfficiantFormFields>(
         `${API_URLS.OFFICIANTS}/${officiant_id}`,
         values,
       );
@@ -240,6 +253,13 @@ const Officiants = () => {
           value={formValues.last_name}
           disabled={isLoading}
         />
+        <select
+          onChange={e => updateFormValues('suffix', e)}
+          value={formValues.suffix}
+          disabled={isLoading}
+          aria-label="Suffix">
+          {SUFFIX_OPTIONS}
+        </select>
         <button
           onClick={createOfficiant}
           disabled={
@@ -267,7 +287,7 @@ const Officiants = () => {
           sortedOfficiants.map(officiant => (
             <div className={styles.item} key={officiant.officiant_id}>
               <p className={styles.name}>
-                {formatOfficiantName(officiant)}
+                {formatPersonName(officiant)}
                 {officiant.officiant_id === churchMinisterId && (
                   <span
                     className={styles.ministerIcon}
@@ -328,7 +348,7 @@ const Officiants = () => {
         {isDeletingMinister ? (
           <div className={styles.errorModal}>
             <p>
-              {formatOfficiantName(officiantToDelete)} is the current Church
+              {formatPersonName(officiantToDelete)} is the current Church
               Minister.
             </p>
             <p>Set a different Church Minister before deleting them.</p>
@@ -336,7 +356,7 @@ const Officiants = () => {
         ) : (
           <div className={styles.deleteModal}>
             <p>Are you sure you want to delete officiant:</p>
-            <p>{formatOfficiantName(officiantToDelete)}</p>
+            <p>{formatPersonName(officiantToDelete)}</p>
           </div>
         )}
       </ConfirmModal>
@@ -354,7 +374,7 @@ const Officiants = () => {
         {isTogglingMinister ? (
           <div className={styles.errorModal}>
             <p>
-              {formatOfficiantName(officiantToToggle)} is the current Church
+              {formatPersonName(officiantToToggle)} is the current Church
               Minister.
             </p>
             <p>Set a different Church Minister before deactivating them.</p>
@@ -366,7 +386,7 @@ const Officiants = () => {
               {officiantToToggle?.is_active ? 'deactivate' : 'activate'}{' '}
               officiant:
             </p>
-            <p>{formatOfficiantName(officiantToToggle)}</p>
+            <p>{formatPersonName(officiantToToggle)}</p>
           </div>
         )}
       </ConfirmModal>
@@ -406,6 +426,12 @@ const Officiants = () => {
             placeholder="Last Name"
             value={editValues.last_name}
           />
+          <select
+            onChange={e => updateEditValues('suffix', e)}
+            value={editValues.suffix}
+            aria-label="Suffix">
+            {SUFFIX_OPTIONS}
+          </select>
           <label className={styles.checkbox}>
             <input
               type="checkbox"
