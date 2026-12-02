@@ -1,132 +1,84 @@
 import { useCallback, useState } from 'react';
 
-const parseErrorMessage = async (response: Response, fallback: string): Promise<string> => {
+/**
+ * The outcome of a request: its data, or an error message to show the user.
+ */
+export type FetchResult<T> =
+  { ok: true; data: T } | { ok: false; error: string };
+
+const GENERIC_ERROR = 'Please try again later.';
+
+// Expected errors (4xx) carry a message written for the user. Anything else
+// (5xx, a network failure) gets a generic one.
+const getErrorMessage = async (response: Response): Promise<string> => {
+  if (response.status >= 500) return GENERIC_ERROR;
+
   try {
     const { error } = await response.json();
-    return error ?? fallback;
+
+    return typeof error === 'string' ? error : GENERIC_ERROR;
   } catch {
-    return fallback;
+    return GENERIC_ERROR;
   }
 };
 
+const jsonInit = (method: string, payload: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ payload }),
+});
+
+/**
+ * Sends requests to the app's API routes. Each call resolves to a
+ * {@link FetchResult} instead of throwing.
+ */
 export const useFetch = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchDelete = useCallback(async (url: string) => {
-    setIsLoading(true);
-    setError(null);
+  const request = useCallback(
+    async <T>(url: string, init?: RequestInit): Promise<FetchResult<T>> => {
+      setIsLoading(true);
 
-    try {
-      const response = await fetch(url, { method: 'DELETE' });
+      try {
+        const response = await fetch(url, init);
 
-      if (!response.ok) {
-        throw new Error(await parseErrorMessage(response, 'DELETE request failed'));
+        if (!response.ok) {
+          return { ok: false, error: await getErrorMessage(response) };
+        }
+
+        return { ok: true, data: (await response.json()) as T };
+      } catch {
+        return { ok: false, error: GENERIC_ERROR };
+      } finally {
+        setIsLoading(false);
       }
+    },
+    [],
+  );
 
-      return await response.json();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'DELETE request failed');
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []) as <T>(url: string) => Promise<T | null>;
+  const fetchDelete = useCallback(
+    <T>(url: string) => request<T>(url, { method: 'DELETE' }),
+    [request],
+  );
 
-  const fetchGet = useCallback(async (url: string) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchGet = useCallback(<T>(url: string) => request<T>(url), [request]);
 
-    try {
-      const response = await fetch(url);
+  const fetchPatch = useCallback(
+    <T, P = Partial<T>>(url: string, payload: P) =>
+      request<T>(url, jsonInit('PATCH', payload)),
+    [request],
+  );
 
-      if (!response.ok) {
-        throw new Error(await parseErrorMessage(response, 'GET request failed'));
-      }
-
-      return await response.json();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'GET request failed');
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []) as <T>(url: string) => Promise<T | null>;
-
-  const fetchGetList = useCallback(async (url: string) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error(await parseErrorMessage(response, 'GET request failed'));
-      }
-
-      return await response.json();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'GET request failed');
-      return [];
-    } finally {
-      setIsLoading(false);
-    }
-  }, []) as <T>(url: string) => Promise<T[]>;
-
-  const fetchPatch = useCallback(async <T>(url: string, payload: Partial<T>) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch(url, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ payload }),
-      });
-
-      if (!response.ok) {
-        throw new Error(await parseErrorMessage(response, 'PATCH request failed'));
-      }
-
-      return (await response.json()) as T;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'PATCH request failed');
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []) as <T>(url: string, payload: Partial<T>) => Promise<T | null>;
-
-  const fetchPost = useCallback(async <T>(url: string, payload: { payload: Partial<T> }) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        throw new Error(await parseErrorMessage(response, 'POST request failed'));
-      }
-
-      return (await response.json()) as T;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'POST request failed');
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []) as <T>(url: string, payload: { payload: Partial<T> }) => Promise<T | null>;
+  const fetchPost = useCallback(
+    <T, P = Partial<T>>(url: string, payload: P) =>
+      request<T>(url, jsonInit('POST', payload)),
+    [request],
+  );
 
   return {
     isLoading,
-    error,
     fetchDelete,
     fetchGet,
-    fetchGetList,
     fetchPatch,
     fetchPost,
   };

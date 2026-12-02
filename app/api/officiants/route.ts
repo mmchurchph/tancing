@@ -1,11 +1,17 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
-import { formatOfficiantName } from '@/lib/utils';
-import { createAudit } from '@/services/audit';
-import { createOfficiant, getOfficiants } from '@/services/officiant';
+import {
+  AuditAction,
+  AuditTargetType,
+  formatOfficiantName,
+} from '@mmchurchph/core';
 
+import { createOfficiant, getOfficiants } from '@mmchurchph/services';
+
+import { connectDatabase } from '@/lib/database';
+import { handleRouteError, logAudit, withApiAuth } from '@/lib/server';
+
+/** Lists all officiants, active or not. */
 export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
@@ -13,40 +19,31 @@ export const GET = withApiAuth(async () => {
 
     return NextResponse.json(officiants);
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 },
-    );
+    return handleRouteError(error);
   }
 });
 
+/** Creates an active officiant. */
 export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
     const { payload } = await request.json();
-    const officiant = await createOfficiant(payload);
+    const officiant = await createOfficiant({
+      first_name: payload?.first_name,
+      middle_name: payload?.middle_name,
+      last_name: payload?.last_name,
+    });
 
-    try {
-      await createAudit(
-        await getAuditActor(),
-        'Officiant Created',
-        getRequestLocation(request),
-        {
-          target_type: 'Officiant',
-          target_id: officiant.officiant_id,
-          details: { name: formatOfficiantName(officiant) },
-        },
-      );
-    } catch (auditError) {
-      console.error('Failed to create audit for Officiant Created', auditError);
-    }
+    await logAudit(request, {
+      action: AuditAction.OfficiantCreated,
+      target_type: AuditTargetType.Officiant,
+      target_id: officiant.officiant_id,
+      details: { name: formatOfficiantName(officiant) },
+    });
 
     return NextResponse.json(officiant, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 },
-    );
+    return handleRouteError(error);
   }
 });

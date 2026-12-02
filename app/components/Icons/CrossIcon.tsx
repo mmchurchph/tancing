@@ -1,5 +1,6 @@
 import styles from './Icons.module.scss';
 
+/** A cross icon, marking the church minister. */
 export const CrossIcon = () => {
   return (
     <svg

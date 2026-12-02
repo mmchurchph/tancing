@@ -1,15 +1,22 @@
 import { NextResponse } from 'next/server';
 
-import { AdminDocument } from '@mmchurchph/models';
+import { AuditAction, AuditTargetType } from '@mmchurchph/core';
+
+import { deleteAdmin, resetAdminCode, updateAdmin } from '@mmchurchph/services';
 
 import { connectDatabase } from '@/lib/database';
-import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
-import { generateCode } from '@/lib/utils';
-import { deleteAdmin, updateAdmin } from '@/services/admin';
-import { createAudit } from '@/services/audit';
 
+import {
+  errorResponse,
+  handleRouteError,
+  logAudit,
+  RouteContext,
+  withApiAuth,
+} from '@/lib/server';
+
+/** Deletes an admin, ending their Constantina sessions. */
 export const DELETE = withApiAuth(
-  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: RouteContext) => {
     const { id } = await context.params;
 
     try {
@@ -18,65 +25,55 @@ export const DELETE = withApiAuth(
       const deletedAdmin = await deleteAdmin(id);
 
       if (!deletedAdmin) {
-        return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+        return errorResponse('This admin no longer exists.', 404);
       }
 
-      try {
-        await createAudit(
-          await getAuditActor(),
-          'Admin Deleted',
-          getRequestLocation(request),
-          {
-            target_type: 'Admin',
-            target_id: deletedAdmin.admin_id,
-            details: { name: deletedAdmin.name },
-          },
-        );
-      } catch (auditError) {
-        console.error('Failed to create audit for Admin Deleted', auditError);
-      }
+      await logAudit(request, {
+        action: AuditAction.AdminDeleted,
+        target_type: AuditTargetType.Admin,
+        target_id: deletedAdmin.admin_id,
+        details: { name: deletedAdmin.name },
+      });
 
       return NextResponse.json(deletedAdmin);
     } catch (error) {
-      return NextResponse.json(
-        { error: error instanceof Error ? error.message : 'Internal server error' },
-        { status: 500 },
-      );
+      return handleRouteError(error);
     }
   },
 );
 
+/**
+ * Renames an admin, or with `?type=code` resets their code and responds with
+ * the new one. A reset ends their Constantina sessions.
+ */
 export const PATCH = withApiAuth(
-  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: RouteContext) => {
     const { id } = await context.params;
     const { searchParams } = new URL(request.url);
-
-    const type = searchParams.get('type');
 
     try {
       await connectDatabase();
 
-      let updatePayload: Partial<AdminDocument> = {};
+      if (searchParams.get('type') === 'code') {
+        const result = await resetAdminCode(id);
 
-      if (type === 'password') {
-        updatePayload = { password: generateCode(5) };
-      } else {
-        const { payload } = await request.json();
-        updatePayload = { ...payload };
+        if (!result) {
+          return errorResponse('This admin no longer exists.', 404);
+        }
+
+        return NextResponse.json(result);
       }
 
-      const updatedAdmin = await updateAdmin(id, updatePayload);
+      const { payload } = await request.json();
+      const updatedAdmin = await updateAdmin(id, { name: payload?.name });
 
       if (!updatedAdmin) {
-        return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
+        return errorResponse('This admin no longer exists.', 404);
       }
 
       return NextResponse.json(updatedAdmin);
     } catch (error) {
-      return NextResponse.json(
-        { error: error instanceof Error ? error.message : 'Internal server error' },
-        { status: 500 },
-      );
+      return handleRouteError(error);
     }
   },
 );

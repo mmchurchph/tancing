@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
-import { getPendingApprovalRequests } from '@/services/approvalRequest';
+import { getPendingApprovalRequests } from '@mmchurchph/services';
 
+import { connectDatabase } from '@/lib/database';
+import { handleRouteError, withApiAuth } from '@/lib/server';
+
+/**
+ * Lists pending approval requests, oldest first, each with a summary of its
+ * target.
+ */
 export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
@@ -11,9 +16,6 @@ export const GET = withApiAuth(async () => {
 
     return NextResponse.json(approvalRequests);
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 },
-    );
+    return handleRouteError(error);
   }
 });

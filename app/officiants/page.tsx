@@ -2,15 +2,16 @@
 
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { OfficiantDocument } from '@mmchurchph/models';
-import { Officiant } from '@mmchurchph/types';
+import {
+  formatManilaDateISO,
+  formatOfficiantName,
+  Officiant,
+} from '@mmchurchph/core';
 
 import { CrossIcon, EditIcon, TrashIcon } from '@/components/Icons';
-import { ConfirmModal } from '@/components/Modal';
+import { ConfirmModal, ErrorModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
-import { useData, useFetch } from '@/hooks';
-import { formatDateISO, formatOfficiantName } from '@/lib/utils';
-import { ConfigDocument } from '@/types/config';
+import { useFetch } from '@/hooks';
 
 import styles from './Officiants.module.scss';
 
@@ -18,17 +19,20 @@ type OfficiantFormFields = Pick<
   Officiant,
   'first_name' | 'middle_name' | 'last_name'
 >;
-type OfficiantWithTimestamps = OfficiantDocument & {
-  createdAt: Date;
-  updatedAt: Date;
-};
 
+// A state update that swaps the updated officiant into the list
+const replaceOfficiant =
+  (updated: Officiant) => (officiants: Officiant[] | null) =>
+    officiants?.map(officiant =>
+      officiant.officiant_id === updated.officiant_id ? updated : officiant,
+    ) ?? null;
+
+/** Lists officiants, and manages them and the church minister. */
 const Officiants = () => {
-  const { officiants, updateStateOfficiants } = useData();
-  const { fetchDelete, fetchGetList, fetchPatch, fetchPost, isLoading } =
+  const [officiants, setOfficiants] = useState<Officiant[] | null>(null);
+  const { fetchDelete, fetchGet, fetchPatch, fetchPost, isLoading } =
     useFetch();
 
-  const [churchMinisterId, setChurchMinisterId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formValues, setFormValues] = useState<OfficiantFormFields>({
@@ -38,18 +42,21 @@ const Officiants = () => {
   });
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [officiantToDelete, setOfficiantToDelete] =
-    useState<OfficiantDocument | null>(null);
-  const [officiantToEdit, setOfficiantToEdit] =
-    useState<OfficiantDocument | null>(null);
+  const [officiantToDelete, setOfficiantToDelete] = useState<Officiant | null>(
+    null,
+  );
+  const [officiantToEdit, setOfficiantToEdit] = useState<Officiant | null>(
+    null,
+  );
   const [editValues, setEditValues] = useState<OfficiantFormFields>({
     first_name: '',
     middle_name: '',
     last_name: '',
   });
   const [editIsMinister, setEditIsMinister] = useState(false);
-  const [officiantToToggle, setOfficiantToToggle] =
-    useState<OfficiantDocument | null>(null);
+  const [officiantToToggle, setOfficiantToToggle] = useState<Officiant | null>(
+    null,
+  );
 
   const sortedOfficiants = useMemo(
     () =>
@@ -65,6 +72,13 @@ const Officiants = () => {
     [officiants],
   );
 
+  const churchMinisterId =
+    officiants?.find(officiant => officiant.is_church_minister)?.officiant_id ??
+    null;
+
+  const isDeletingMinister =
+    !!officiantToDelete && officiantToDelete.officiant_id === churchMinisterId;
+
   const isTogglingMinister =
     !!officiantToToggle?.is_active &&
     officiantToToggle.officiant_id === churchMinisterId;
@@ -79,44 +93,40 @@ const Officiants = () => {
   const createOfficiant = useCallback(async () => {
     setIsSubmitting(true);
 
-    const newOfficiant = await fetchPost<OfficiantDocument>(
+    const result = await fetchPost<Officiant, OfficiantFormFields>(
       `${API_URLS.OFFICIANTS}/`,
-      { payload: { ...formValues } },
+      formValues,
     );
 
-    if (newOfficiant) {
-      const updatedOfficiants = officiants
-        ? [...officiants, newOfficiant]
-        : [newOfficiant];
-
-      updateStateOfficiants(updatedOfficiants);
+    if (result.ok) {
+      setOfficiants(prev => [...(prev ?? []), result.data]);
     } else {
-      setErrorMessage('Failed to create officiant. Please try again later.');
+      setErrorMessage(`Failed to create officiant. ${result.error}`);
     }
 
     setFormValues({ first_name: '', middle_name: '', last_name: '' });
     setIsSubmitting(false);
-  }, [fetchPost, formValues, officiants, updateStateOfficiants]);
+  }, [fetchPost, formValues]);
 
   const deleteOfficiant = useCallback(
     async (officiant_id: string) => {
-      if (!officiants) return;
-
-      const deletedOfficiant = await fetchDelete<OfficiantDocument>(
+      const result = await fetchDelete<Officiant>(
         `${API_URLS.OFFICIANTS}/${officiant_id}`,
       );
 
-      if (deletedOfficiant) {
-        const newOfficiants = officiants.filter(
-          officiant => officiant.officiant_id !== deletedOfficiant.officiant_id,
-        );
-
-        updateStateOfficiants(newOfficiants);
-      } else {
-        setErrorMessage('Failed to delete officiant. Please try again later.');
+      if (!result.ok) {
+        setErrorMessage(`Failed to delete officiant. ${result.error}`);
+        return;
       }
+
+      setOfficiants(
+        prev =>
+          prev?.filter(
+            officiant => officiant.officiant_id !== result.data.officiant_id,
+          ) ?? null,
+      );
     },
-    [fetchDelete, officiants, updateStateOfficiants],
+    [fetchDelete],
   );
 
   const updateEditValues = useCallback(
@@ -127,7 +137,7 @@ const Officiants = () => {
   );
 
   const openEditOfficiant = useCallback(
-    (officiant: OfficiantDocument) => {
+    (officiant: Officiant) => {
       setEditValues({
         first_name: officiant.first_name,
         middle_name: officiant.middle_name ?? '',
@@ -141,92 +151,69 @@ const Officiants = () => {
 
   const updateChurchMinister = useCallback(
     async (officiant_id: string) => {
-      const updatedConfig = churchMinisterId
-        ? await fetchPatch<ConfigDocument>(
-            `${API_URLS.CONFIGS}/church_minister`,
-            { value: officiant_id },
-          )
-        : await fetchPost<ConfigDocument>(`${API_URLS.CONFIGS}/`, {
-            payload: { key: 'church_minister', value: officiant_id },
-          });
+      const result = await fetchPatch<Officiant>(
+        `${API_URLS.OFFICIANTS}/${officiant_id}`,
+        { is_church_minister: true },
+      );
 
-      if (!updatedConfig) {
-        setErrorMessage(
-          'Failed to set church minister. Please try again later.',
-        );
+      if (!result.ok) {
+        setErrorMessage(`Failed to set church minister. ${result.error}`);
         return;
       }
 
-      setChurchMinisterId(updatedConfig.value);
+      // The previous minister loses the flag too, so reload the whole list
+      const refreshed = await fetchGet<Officiant[]>(API_URLS.OFFICIANTS);
+
+      if (refreshed.ok) setOfficiants(refreshed.data);
     },
-    [churchMinisterId, fetchPatch, fetchPost],
+    [fetchGet, fetchPatch],
   );
 
   const editOfficiant = useCallback(
     async (officiant_id: string, values: OfficiantFormFields) => {
-      if (!officiants) return;
-
-      const updatedOfficiant = await fetchPatch<OfficiantDocument>(
+      const result = await fetchPatch<Officiant>(
         `${API_URLS.OFFICIANTS}/${officiant_id}`,
-        { ...values },
+        values,
       );
 
-      if (updatedOfficiant) {
-        const newOfficiants = officiants.map(officiant =>
-          officiant.officiant_id === updatedOfficiant.officiant_id
-            ? updatedOfficiant
-            : officiant,
-        );
-
-        updateStateOfficiants(newOfficiants);
-      } else {
-        setErrorMessage('Failed to update officiant. Please try again later.');
+      if (!result.ok) {
+        setErrorMessage(`Failed to update officiant. ${result.error}`);
+        return;
       }
+
+      setOfficiants(replaceOfficiant(result.data));
     },
-    [fetchPatch, officiants, updateStateOfficiants],
+    [fetchPatch],
   );
 
   const toggleOfficiant = useCallback(
     async (officiant_id: string, is_active: boolean) => {
-      if (!officiants) return;
-
-      const updatedOfficiant = await fetchPatch<OfficiantDocument>(
+      const result = await fetchPatch<Officiant>(
         `${API_URLS.OFFICIANTS}/${officiant_id}`,
         { is_active: !is_active },
       );
 
-      if (updatedOfficiant) {
-        const newOfficiants = officiants.map(officiant =>
-          officiant.officiant_id === updatedOfficiant.officiant_id
-            ? updatedOfficiant
-            : officiant,
-        );
+      if (!result.ok) {
+        const verb = is_active ? 'deactivate' : 'activate';
 
-        updateStateOfficiants(newOfficiants);
-      } else {
-        setErrorMessage('Failed to update officiant. Please try again later.');
+        setErrorMessage(`Failed to ${verb} officiant. ${result.error}`);
+        return;
       }
+
+      setOfficiants(replaceOfficiant(result.data));
     },
-    [fetchPatch, officiants, updateStateOfficiants],
+    [fetchPatch],
   );
 
   useEffect(() => {
-    if (officiants) return;
+    fetchGet<Officiant[]>(API_URLS.OFFICIANTS).then(result => {
+      if (!result.ok) {
+        setErrorMessage(`Failed to load officiants. ${result.error}`);
+      }
 
-    fetchGetList<OfficiantDocument>(API_URLS.OFFICIANTS).then(
-      updateStateOfficiants,
-    );
-  }, [fetchGetList, officiants, updateStateOfficiants]);
-
-  useEffect(() => {
-    fetchGetList<ConfigDocument>(API_URLS.CONFIGS).then(configs => {
-      const churchMinister = configs?.find(
-        config => config.key === 'church_minister',
-      );
-
-      setChurchMinisterId(churchMinister?.value ?? null);
+      setOfficiants(result.ok ? result.data : []);
     });
-  }, [fetchGetList]);
+  }, [fetchGet]);
 
   return (
     <div className={styles.officiants}>
@@ -277,7 +264,7 @@ const Officiants = () => {
           <div>No officiants found.</div>
         )}
         {sortedOfficiants &&
-          (sortedOfficiants as OfficiantWithTimestamps[]).map(officiant => (
+          sortedOfficiants.map(officiant => (
             <div className={styles.item} key={officiant.officiant_id}>
               <p className={styles.name}>
                 {formatOfficiantName(officiant)}
@@ -291,10 +278,10 @@ const Officiants = () => {
                 )}
               </p>
               <p className={styles.shortValue}>
-                {formatDateISO(officiant.createdAt)}
+                {formatManilaDateISO(officiant.createdAt) ?? '—'}
               </p>
               <p className={styles.shortValue}>
-                {formatDateISO(officiant.updatedAt)}
+                {formatManilaDateISO(officiant.updatedAt) ?? '—'}
               </p>
               <p className={styles.shortValue}>
                 <span
@@ -333,14 +320,25 @@ const Officiants = () => {
       </div>
       <ConfirmModal
         isOpen={!!officiantToDelete}
+        isError={isDeletingMinister}
         onClose={() => setOfficiantToDelete(null)}
         onConfirm={() =>
           officiantToDelete && deleteOfficiant(officiantToDelete.officiant_id)
         }>
-        <div className={styles.deleteModal}>
-          <p>Are you sure you want to delete officiant:</p>
-          <p>{formatOfficiantName(officiantToDelete)}</p>
-        </div>
+        {isDeletingMinister ? (
+          <div className={styles.errorModal}>
+            <p>
+              {formatOfficiantName(officiantToDelete)} is the current Church
+              Minister.
+            </p>
+            <p>Set a different Church Minister before deleting them.</p>
+          </div>
+        ) : (
+          <div className={styles.deleteModal}>
+            <p>Are you sure you want to delete officiant:</p>
+            <p>{formatOfficiantName(officiantToDelete)}</p>
+          </div>
+        )}
       </ConfirmModal>
       <ConfirmModal
         isOpen={!!officiantToToggle}
@@ -427,12 +425,10 @@ const Officiants = () => {
           )}
         </div>
       </ConfirmModal>
-      <ConfirmModal
-        isOpen={!!errorMessage}
-        isError
-        onClose={() => setErrorMessage(null)}>
-        <p>{errorMessage}</p>
-      </ConfirmModal>
+      <ErrorModal
+        message={errorMessage}
+        onClose={() => setErrorMessage(null)}
+      />
     </div>
   );
 };

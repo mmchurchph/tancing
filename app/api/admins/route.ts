@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
-import { createAdmin, getAdmins } from '@/services/admin';
-import { createAudit } from '@/services/audit';
+import { AuditAction, AuditTargetType } from '@mmchurchph/core';
+import { createAdmin, getAdmins } from '@mmchurchph/services';
 
+import { connectDatabase } from '@/lib/database';
+import { handleRouteError, logAudit, withApiAuth } from '@/lib/server';
+
+/** Lists all admins. */
 export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
@@ -12,40 +14,30 @@ export const GET = withApiAuth(async () => {
 
     return NextResponse.json(admins);
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 },
-    );
+    return handleRouteError(error);
   }
 });
 
+/**
+ * Creates an admin and responds with them and their new code, which is shown
+ * only this once.
+ */
 export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
     const { payload } = await request.json();
-    const admin = await createAdmin(payload);
+    const { admin, code } = await createAdmin({ name: payload?.name });
 
-    try {
-      await createAudit(
-        await getAuditActor(),
-        'Admin Created',
-        getRequestLocation(request),
-        {
-          target_type: 'Admin',
-          target_id: admin.admin_id,
-          details: { name: admin.name },
-        },
-      );
-    } catch (auditError) {
-      console.error('Failed to create audit for Admin Created', auditError);
-    }
+    await logAudit(request, {
+      action: AuditAction.AdminCreated,
+      target_type: AuditTargetType.Admin,
+      target_id: admin.admin_id,
+      details: { name: admin.name },
+    });
 
-    return NextResponse.json(admin, { status: 201 });
+    return NextResponse.json({ admin, code }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 },
-    );
+    return handleRouteError(error);
   }
 });

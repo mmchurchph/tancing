@@ -6,7 +6,6 @@ import { auth } from '@clerk/nextjs/server';
 
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { AppProvider } from '@/lib/context';
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
 
@@ -15,11 +14,16 @@ const poppins = Poppins({
   weight: ['300', '400', '500', '600'],
 });
 
+/** The app's title and description. */
 export const metadata: Metadata = {
   title: 'TANCING',
   description: 'Admin dashboard for Constantina',
 };
 
+/**
+ * Wraps every page with Clerk and the header and footer. Only signed-in users
+ * see the page itself.
+ */
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -29,23 +33,21 @@ export default async function RootLayout({
 
   return (
     <ClerkProvider>
-      <AppProvider>
-        <html lang="en">
-          <body className={`${poppins.className} ${styles.app}`}>
-            <Header />
-            <main>
-              {!userId && (
-                <>
-                  <h1 className={styles.title}>Welcome!</h1>
-                  <p className={styles.description}>Please sign in.</p>
-                </>
-              )}
-              {userId && children}
-            </main>
-            <Footer />
-          </body>
-        </html>
-      </AppProvider>
+      <html lang="en">
+        <body className={`${poppins.className} ${styles.app}`}>
+          <Header />
+          <main>
+            {!userId && (
+              <>
+                <h1 className={styles.title}>Welcome!</h1>
+                <p className={styles.description}>Please sign in.</p>
+              </>
+            )}
+            {userId && children}
+          </main>
+          <Footer />
+        </body>
+      </html>
     </ClerkProvider>
   );
 }

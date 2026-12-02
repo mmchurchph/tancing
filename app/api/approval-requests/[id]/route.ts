@@ -1,18 +1,32 @@
 import { NextResponse } from 'next/server';
 
-import { ApprovalRequestStatus } from '@mmchurchph/types';
-
-import { connectDatabase } from '@/lib/database';
-import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
-import { createAudit } from '@/services/audit';
+import {
+  ApprovalRequestStatus,
+  AuditAction,
+  AuditTargetType,
+} from '@mmchurchph/core';
 
 import {
   approveApprovalRequest,
   rejectApprovalRequest,
-} from '@/services/approvalRequest';
+} from '@mmchurchph/services';
 
+import { connectDatabase } from '@/lib/database';
+
+import {
+  errorResponse,
+  handleRouteError,
+  logAudit,
+  RouteContext,
+  withApiAuth,
+} from '@/lib/server';
+
+/**
+ * Approves or rejects a pending approval request. Approving applies its action
+ * to the target.
+ */
 export const PATCH = withApiAuth(
-  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: RouteContext) => {
     const { id } = await context.params;
 
     try {
@@ -22,7 +36,10 @@ export const PATCH = withApiAuth(
       const isApproval = payload?.status === ApprovalRequestStatus.Approved;
 
       if (!isApproval && payload?.status !== ApprovalRequestStatus.Rejected) {
-        return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
+        return errorResponse(
+          'The review status must be Approved or Rejected.',
+          400,
+        );
       }
 
       const { approvalRequest, targetAudit } = isApproval
@@ -33,50 +50,41 @@ export const PATCH = withApiAuth(
           };
 
       if (!approvalRequest) {
-        return NextResponse.json(
-          { error: 'Pending request not found' },
-          { status: 404 },
+        return errorResponse(
+          'This request has already been reviewed or cancelled.',
+          404,
         );
       }
 
       if (isApproval && !targetAudit) {
-        return NextResponse.json(
-          { error: 'Request target is no longer available' },
-          { status: 409 },
+        return errorResponse(
+          'Its target no longer exists or has already been changed.',
+          409,
         );
       }
 
-      const action = isApproval ? 'Request Approved' : 'Request Rejected';
+      const action = isApproval
+        ? AuditAction.RequestApproved
+        : AuditAction.RequestRejected;
 
-      try {
-        const actor = await getAuditActor();
-        const location = getRequestLocation(request);
-
-        await createAudit(actor, action, location, {
-          target_type: 'Request',
+      await logAudit(
+        request,
+        {
+          action,
+          target_type: AuditTargetType.Request,
           target_id: approvalRequest.request_id,
           details: {
             action: approvalRequest.action,
             target_type: approvalRequest.target_type,
             target_id: approvalRequest.target_id,
           },
-        });
-
-        if (targetAudit) {
-          const { action: targetAction, ...extra } = targetAudit;
-
-          await createAudit(actor, targetAction, location, extra);
-        }
-      } catch (auditError) {
-        console.error(`Failed to create audit for ${action}`, auditError);
-      }
+        },
+        ...(targetAudit ? [targetAudit] : []),
+      );
 
       return NextResponse.json(approvalRequest);
     } catch (error) {
-      return NextResponse.json(
-        { error: error instanceof Error ? error.message : 'Internal server error' },
-        { status: 500 },
-      );
+      return handleRouteError(error);
     }
   },
 );

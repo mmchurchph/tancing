@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import styles from '@/styles/page.module.scss';
 
+/** Links to each section of the dashboard. */
 const Home = () => {
   return (
     <div className={styles.launchpad}>
