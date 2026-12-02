@@ -6,6 +6,10 @@ import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
 
 import styles from './Header.module.scss';
 
+/**
+ * The app header, with the signed-in user's email and account menu, or a
+ * sign-in button.
+ */
 export const Header = () => {
   const { isLoaded, user } = useUser();
 

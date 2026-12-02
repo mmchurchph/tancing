@@ -13,12 +13,17 @@ interface ConfirmModalProps {
   children: ReactNode;
   confirmLabel?: string;
   isConfirmDisabled?: boolean;
+  /** Shows a single Close button instead of Cancel and Confirm. */
   isError?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onConfirm?: () => void;
 }
 
+/**
+ * A {@link Modal} with Cancel and Confirm buttons, or a single Close button for
+ * errors and notices (`isError`).
+ */
 export const ConfirmModal = ({
   cancelLabel = 'Cancel',
   children,
