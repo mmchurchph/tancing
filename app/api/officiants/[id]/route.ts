@@ -1,94 +1,153 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { getAuditActor, getRequestLocation, withApiAuth } from '@/lib/server';
-import { formatOfficiantName } from '@/lib/utils';
-import { createAudit } from '@/services/audit';
-import { deleteOfficiant, updateOfficiant } from '@/services/officiant';
+import {
+  AuditAction,
+  AuditTargetType,
+  formatOfficiantName,
+} from '@mmchurchph/core';
 
+import {
+  deleteOfficiant,
+  setChurchMinister,
+  setOfficiantActive,
+  updateOfficiant,
+} from '@mmchurchph/services';
+
+import { connectDatabase } from '@/lib/database';
+
+import {
+  errorResponse,
+  handleRouteError,
+  logAudit,
+  RouteContext,
+  withApiAuth,
+} from '@/lib/server';
+
+const NOT_FOUND_MESSAGE = 'This officiant no longer exists.';
+
+/**
+ * Deletes an officiant, unless they're the church minister or named on records.
+ */
 export const DELETE = withApiAuth(
-  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: RouteContext) => {
     const { id } = await context.params;
 
     try {
       await connectDatabase();
 
-      const deletedOfficiant = await deleteOfficiant(id);
+      const result = await deleteOfficiant(id);
 
-      if (!deletedOfficiant) {
-        return NextResponse.json({ error: 'Officiant not found' }, { status: 404 });
+      if (result.status === 'not_found') {
+        return errorResponse(NOT_FOUND_MESSAGE, 404);
       }
 
-      try {
-        await createAudit(
-          await getAuditActor(),
-          'Officiant Deleted',
-          getRequestLocation(request),
-          {
-            target_type: 'Officiant',
-            target_id: deletedOfficiant.officiant_id,
-            details: { name: formatOfficiantName(deletedOfficiant) },
-          },
+      if (result.status === 'church_minister') {
+        return errorResponse(
+          "The church minister can't be deleted. Set a different church minister first.",
+          409,
         );
-      } catch (auditError) {
-        console.error('Failed to create audit for Officiant Deleted', auditError);
       }
 
-      return NextResponse.json(deletedOfficiant);
+      if (result.status === 'in_use') {
+        return errorResponse(
+          "This officiant is named on records, so they can't be deleted. Deactivate them instead.",
+          409,
+        );
+      }
+
+      const { officiant } = result;
+
+      await logAudit(request, {
+        action: AuditAction.OfficiantDeleted,
+        target_type: AuditTargetType.Officiant,
+        target_id: officiant.officiant_id,
+        details: { name: formatOfficiantName(officiant) },
+      });
+
+      return NextResponse.json(officiant);
     } catch (error) {
-      return NextResponse.json(
-        { error: error instanceof Error ? error.message : 'Internal server error' },
-        { status: 500 },
-      );
+      return handleRouteError(error);
     }
   },
 );
 
+/**
+ * Makes an officiant the church minister, activates or deactivates them, or
+ * renames them, depending on the payload.
+ */
 export const PATCH = withApiAuth(
-  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: RouteContext) => {
     const { id } = await context.params;
 
     try {
       await connectDatabase();
 
       const { payload } = await request.json();
-      const updatedOfficiant = await updateOfficiant(id, payload);
+
+      if (payload?.is_church_minister === true) {
+        const result = await setChurchMinister(id);
+
+        if (result.status === 'not_found') {
+          return errorResponse(NOT_FOUND_MESSAGE, 404);
+        }
+
+        if (result.status === 'inactive') {
+          return errorResponse(
+            'Only an active officiant can be church minister.',
+            409,
+          );
+        }
+
+        return NextResponse.json(result.officiant);
+      }
+
+      const isToggle = typeof payload?.is_active === 'boolean';
+
+      let updatedOfficiant;
+
+      if (isToggle) {
+        const result = await setOfficiantActive(id, payload.is_active);
+
+        if (result.status === 'church_minister') {
+          return errorResponse(
+            "The church minister can't be deactivated. Set a different church minister first.",
+            409,
+          );
+        }
+
+        updatedOfficiant =
+          result.status === 'updated' ? result.officiant : null;
+      } else {
+        updatedOfficiant = await updateOfficiant(id, {
+          first_name: payload?.first_name,
+          middle_name: payload?.middle_name,
+          last_name: payload?.last_name,
+        });
+      }
 
       if (!updatedOfficiant) {
-        return NextResponse.json({ error: 'Officiant not found' }, { status: 404 });
+        return errorResponse(NOT_FOUND_MESSAGE, 404);
       }
 
-      const isToggle = typeof payload.is_active === 'boolean';
       const action = isToggle
         ? payload.is_active
-          ? 'Officiant Activated'
-          : 'Officiant Deactivated'
-        : 'Officiant Updated';
+          ? AuditAction.OfficiantActivated
+          : AuditAction.OfficiantDeactivated
+        : AuditAction.OfficiantUpdated;
 
-      try {
-        await createAudit(
-          await getAuditActor(),
-          action,
-          getRequestLocation(request),
-          {
-            target_type: 'Officiant',
-            target_id: updatedOfficiant.officiant_id,
-            details: {
-              name: formatOfficiantName(updatedOfficiant),
-              ...(isToggle && { is_active: updatedOfficiant.is_active }),
-            },
-          },
-        );
-      } catch (auditError) {
-        console.error(`Failed to create audit for ${action}`, auditError);
-      }
+      await logAudit(request, {
+        action,
+        target_type: AuditTargetType.Officiant,
+        target_id: updatedOfficiant.officiant_id,
+        details: {
+          name: formatOfficiantName(updatedOfficiant),
+          ...(isToggle && { is_active: updatedOfficiant.is_active }),
+        },
+      });
 
       return NextResponse.json(updatedOfficiant);
     } catch (error) {
-      return NextResponse.json(
-        { error: error instanceof Error ? error.message : 'Internal server error' },
-        { status: 500 },
-      );
+      return handleRouteError(error);
     }
   },
 );
