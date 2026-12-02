@@ -30,8 +30,8 @@ Create `.env.local` with:
 ### Development
 
 ```bash
-yarn dev                # Start the dev server
-yarn build              # Production build
-yarn lint               # ESLint
-npx prettier --check .  # Check formatting
+yarn dev     # Start the dev server
+yarn build   # Production build
+yarn lint    # ESLint
+yarn format  # Format with Prettier
 ```
