@@ -43,12 +43,6 @@
     width: 250px;
   }
 
-  .code {
-    font-size: 20px;
-    font-weight: 600;
-    width: 150px;
-  }
-
   .name {
     width: 150px;
   }
@@ -71,10 +65,23 @@
 }
 
 .deleteModal,
-.refreshModal {
+.resetModal {
   p:last-child {
     font-size: 24px;
     font-weight: 700;
     margin-top: 7px;
+  }
+}
+
+.codeModal {
+  .code {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 11px 0;
+  }
+
+  .note {
+    font-size: 14px;
   }
 }
