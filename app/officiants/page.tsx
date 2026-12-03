@@ -268,9 +268,17 @@ const Officiants = () => {
             !formValues.first_name ||
             !formValues.last_name
           }>
-          Create Officiant
+          Add Officiant
         </button>
       </div>
+      <p className={styles.legend}>
+        The
+        <span className={styles.ministerIcon}>
+          <CrossIcon />
+        </span>
+        icon marks the current Church Minister. Only one officiant can be Church
+        Minister at a time.
+      </p>
       <div className={styles.tableHeader}>
         <p>NAME</p>
         <p className={styles.smallHeader}>DATE ADDED</p>

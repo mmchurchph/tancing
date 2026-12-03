@@ -61,6 +61,15 @@
   color: #e0b04a;
 }
 
+.legend {
+  align-items: center;
+  display: flex;
+  font-size: 14px;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
 .status {
   border: 1px solid;
   border-radius: 999px;
