@@ -11,9 +11,22 @@
 }
 
 .link {
-  border: solid 1px var(--white);
+  border: solid 1px var(--foreground);
   border-radius: 10px;
   font-size: 20px;
   padding: 17px;
   width: 300px;
+
+  &:hover {
+    background: var(--button-background-hover);
+  }
+
+  &:active {
+    background: var(--button-background-active);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
 }
