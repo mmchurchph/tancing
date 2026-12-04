@@ -10,8 +10,8 @@ $field-radius: 2px;
   --foreground: var(--black);
   --modal-background: rgba(29, 29, 33, 0.5);
   --button-background: #e9e9ed;
-  --button-background-hover: #d0d0d7;
-  --button-background-active: #b1b1b9;
+  --button-background-hover: #d3d3da;
+  --button-background-active: #a3a3ad;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,8 +20,8 @@ $field-radius: 2px;
     --foreground: var(--white);
     --modal-background: rgba(29, 29, 33, 0.8);
     --button-background: #2b2a33;
-    --button-background-hover: #52525e;
-    --button-background-active: #5b5b66;
+    --button-background-hover: #33323b;
+    --button-background-active: #4a4a56;
   }
 }
 
@@ -65,6 +65,11 @@ button {
 
   &:active:not(:disabled) {
     background: var(--button-background-active);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
   }
 
   &:disabled {
