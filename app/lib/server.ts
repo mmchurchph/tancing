@@ -52,7 +52,7 @@ const getAuditActor = async (): Promise<AuditActor> => {
 
   return {
     id: user.id,
-    name: user.fullName ?? user.primaryEmailAddress?.emailAddress ?? user.id,
+    name: user.fullName ?? 'Main Admin',
   };
 };
 
