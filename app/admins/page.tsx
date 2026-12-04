@@ -166,8 +166,8 @@ const Admins = () => {
         </button>
       </div>
       <div className={styles.tableHeader}>
-        <p className={styles.smallHeader}>NAME</p>
-        <p>LAST LOGIN</p>
+        <p className={styles.nameHeader}>NAME</p>
+        <p className={styles.wideHeader}>LAST LOGIN</p>
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
@@ -179,7 +179,7 @@ const Admins = () => {
           sortedAdmins.map(admin => (
             <div className={styles.item} key={admin.admin_id}>
               <p className={styles.name}>{admin.name}</p>
-              <p>
+              <p className={styles.lastLogin}>
                 {admin.last_login
                   ? `${formatManilaDate(admin.last_login)} at ${formatManilaTime(admin.last_login)}`
                   : '—'}
