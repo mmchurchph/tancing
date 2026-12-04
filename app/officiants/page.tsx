@@ -75,10 +75,14 @@ const Officiants = () => {
   const sortedOfficiants = useMemo(
     () =>
       officiants
-        ? [...officiants].sort((a, b) =>
-            formatPersonName(a).localeCompare(formatPersonName(b), undefined, {
-              sensitivity: 'base',
-            }),
+        ? [...officiants].sort(
+            (a, b) =>
+              Number(!!b.is_active) - Number(!!a.is_active) ||
+              formatPersonName(a).localeCompare(
+                formatPersonName(b),
+                undefined,
+                { sensitivity: 'base' },
+              ),
           )
         : null,
     [officiants],
