@@ -167,7 +167,7 @@ const Admins = () => {
       </div>
       <div className={styles.tableHeader}>
         <p className={styles.nameHeader}>NAME</p>
-        <p className={styles.wideHeader}>LAST LOGIN</p>
+        <p className={styles.wideHeader}>LAST LOGIN (PH)</p>
         <p>ACTIONS</p>
       </div>
       <div className={styles.list}>
