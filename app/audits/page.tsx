@@ -67,7 +67,7 @@ const Audits = () => {
         <p className={styles.shortHeader}>ACTION</p>
         <p>TARGET</p>
         <p className={styles.shortHeader}>DATE</p>
-        <p className={styles.shortHeader}>TIME</p>
+        <p className={styles.shortHeader}>TIME (PH)</p>
         <p>LOCATION</p>
       </div>
       <div className={styles.list}>
